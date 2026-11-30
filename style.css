@@ -200,7 +200,7 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
 .flag p { color: var(--ink-2); }
 .flag-shot { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--rule-2); box-shadow: 0 18px 40px -20px #000; }
 .flag-team { grid-column: 1 / -1; margin: 0; padding-top: var(--s-lg); border-top: 1px solid var(--rule); display: grid; gap: var(--s-sm); justify-items: center; }
-.flag-team img { width: min(100%, 52rem); }
+.flag-team img { width: min(100%, 40rem); }
 .flag-team figcaption { font-size: var(--text-sm); color: var(--ink-3); }
 .state { display: inline-flex; gap: 0.5em; align-items: baseline; font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1; color: var(--ink-2); border: 1px solid var(--rule-2); border-radius: 4px; padding: 4px 7px; white-space: nowrap; }
 .state b { font-weight: 500; color: var(--gold); }
