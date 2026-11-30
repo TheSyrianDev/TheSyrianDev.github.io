@@ -29,17 +29,25 @@
 </header>
 
 <main id="main">
-  <section class="hero wrap">
-    <div>
-      <h1 class="rise">I build AI that runs on <span class="gold">your</span> machine.</h1>
-      <p class="hero-sub rise rise-2">I'm Omar, a 10th-grade student. Since October I've been writing <strong>Last AI</strong>: a studio, an engine and a downloader, all in Rust, all offline.</p>
-      <div class="hero-links rise rise-3">
-        <a class="pill pill-gold" href="/LastSoft/">See Last AI</a>
-        <a class="pill" href="https://github.com/TheSyrianDev">GitHub</a>
+  <div class="stage">
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <section class="hero wrap">
+      <div>
+        <h1 class="rise">I build AI that runs on <span class="gold">your</span> machine.</h1>
+        <p class="hero-sub rise rise-2">I'm Omar, a 10th-grade student. Since October I've been writing <strong>Last AI</strong>: a studio, an engine and a downloader, all in Rust, all offline.</p>
+        <div class="hero-links rise rise-3">
+          <a class="pill pill-gold" href="/LastSoft/">See Last AI</a>
+          <a class="pill" href="https://github.com/TheSyrianDev">GitHub</a>
+        </div>
       </div>
-    </div>
-    <img class="hero-mark rise" src="assets/pfp.png" alt="The OMAR monogram" width="240" height="240">
-  </section>
+      <button class="mark rise" type="button" aria-label="The OMAR monogram. Press to flip it to its ink version.">
+        <span class="mark-art">
+          <img class="m-light" src="assets/pfp.png" alt="" width="360" height="360">
+          <img class="m-ink" src="assets/pfp-inverted.png" alt="" width="360" height="360">
+        </span>
+      </button>
+    </section>
+  </div>
 
   <section class="sect wrap" id="log">
     <div class="sect-head">
@@ -107,6 +115,7 @@
           <li style="--i:50" class="d l0" title="29 Nov: 0 commits"></li>
           <li style="--i:51" class="d l1" title="30 Nov: 4 commits"></li>
         </ol>
+        <div class="heat-months" aria-hidden="true"><span style="grid-column:1 / span 3">Oct</span><span style="grid-column:4 / span 6">Nov</span></div>
         <div class="heat-key" aria-hidden="true">Less <i style="background:var(--bg-3)"></i><i style="background:#3b3020"></i><i style="background:#6b5426"></i><i style="background:#b38a3a"></i><i style="background:var(--gold-2)"></i> More</div>
         <p class="heat-total">698 commits <span>on 27 days, 10 Oct to 30 Nov 2026</span></p>
       </div>
@@ -129,8 +138,7 @@
     </div>
     <article class="flag">
       <div class="flag-text">
-        <span class="tag">0.1.0-alpha.3</span>
-        <h3>Last AI</h3>
+        <div class="flag-id"><img src="assets/lastai/lastai-mark.webp" alt="" width="56" height="56"><div><h3>Last AI</h3><span class="state"><b>alpha</b> 0.1.0-alpha.3</span></div></div>
         <p>An AI studio for one computer. It finds models that fit your hardware, runs them, and gives your goals to departments: a lead that plans and checks, and workers that each do one step.</p>
         <div class="nums">
           <div><b>20</b><span>Rust crates</span></div>
@@ -141,22 +149,26 @@
         <div class="links"><a href="/LastSoft/">Site</a><a href="/LastSoft/docs/lastai.html">Docs</a><a href="https://github.com/TheSyrianDev/LastAI">Source</a></div>
       </div>
       <img class="flag-shot" src="assets/lastai-chat.webp" alt="The Last AI desktop app: a chat window that says everything stays on this computer." width="1600" height="860" loading="lazy">
+      <figure class="flag-team">
+        <img src="assets/lastai/lastai-team.webp" alt="A lead ball handing step cards to four worker balls, each holding a tool." width="1400" height="681" loading="lazy">
+        <figcaption>A department: the lead plans and checks, each worker takes one step.</figcaption>
+      </figure>
     </article>
     <div class="tools">
       <article class="tool">
-        <h3><a href="projects.html#lastengine">LastEngine</a></h3>
+        <div class="tool-head"><h3><a href="projects.html#lastengine">LastEngine</a></h3><span class="state"><b>v0.1.0</b> · in development</span></div>
         <p>An inference engine in Rust and CUDA for mixture-of-experts models on small GPUs.</p>
         <p class="stat"><b>817</b> vs 336 tok/s prefill against llama.cpp, RTX 3050 4 GB</p>
       </article>
       <article class="tool">
-        <h3><a href="projects.html#lastharness">LastHarness</a></h3>
+        <div class="tool-head"><h3><a href="projects.html#lastharness">LastHarness</a></h3><span class="state"><b>alpha</b></span></div>
         <p>The agent harness on its own: departments of workers, against any OpenAI-compatible server.</p>
         <p class="stat"><b>18</b> crates, terminal and desktop app</p>
       </article>
       <article class="tool">
-        <h3><a href="projects.html#model-downloader">Model-Downloader</a></h3>
+        <div class="tool-head"><h3><a href="projects.html#model-downloader">Model-Downloader</a></h3><span class="state"><b>beta</b> · 0.4.0-rc.1</span></div>
         <p>Resumable, verified downloads from Hugging Face and ModelScope. Never switches source behind your back.</p>
-        <p class="stat"><b>v0.4.0-rc.1</b> <code>mdl</code></p>
+        <p class="stat"><b>sha256</b> checked, <code>mdl</code></p>
       </article>
     </div>
   </section>
@@ -187,6 +199,7 @@
 
   <section class="sect wrap" id="contact">
     <div class="contact">
+      <img class="sign" src="assets/pfp-inverted.png" alt="" width="360" height="360" loading="lazy">
       <h2>Say hello.</h2>
       <a class="mail" href="mailto:omarbarood64@gmail.com">omarbarood64@gmail.com</a>
       <p>Email is fastest. For a bug or an idea about a project, open an issue on its repository.</p>
@@ -202,5 +215,7 @@
     <a href="https://github.com/TheSyrianDev">GitHub</a>
   </nav>
 </footer>
+<script src="fx.js" defer></script>
+<script>document.querySelector(".mark").addEventListener("click",function(){this.classList.toggle("on")})</script>
 </body>
 </html>
