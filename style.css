@@ -294,3 +294,4 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
 }
 
 @media (prefers-reduced-motion: reduce) { .mark, .mark-art, .mark-art::before, .mark-art img { transition: none; } }
+.page-head { position: relative; } .page-head::before { content: ""; position: absolute; inset: -4rem 0 auto -10vw; height: 26rem; width: 70vw; pointer-events: none; z-index: -1; background: radial-gradient(ellipse 50% 60% at 30% 40%, rgba(227, 178, 79, 0.1), transparent); }
