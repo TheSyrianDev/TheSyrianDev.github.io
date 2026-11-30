@@ -4,194 +4,136 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projects - Omar Barood</title>
-<meta name="description" content="Projects by Omar Barood (TheSyrianDev): Last AI, the local-first AI studio, and the tools under it: LastHarness, LastEngine and Model-Downloader.">
-<meta name="theme-color" content="#f7f3e8">
-<link rel="icon" href="assets/favicon-64.png" type="image/png">
+<meta name="description" content="Omar Barood's projects: Last AI, a local-first AI studio, and the parts under it: LastHarness, LastEngine and Model-Downloader.">
+<meta name="theme-color" content="#16130f">
 <link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800&f[]=switzer@400,500&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
 <link rel="stylesheet" href="style.css">
-<script>
-  (function () {
-    var root = document.documentElement;
-    var saved = localStorage.getItem('theme');
-    if (saved) { root.setAttribute('data-theme', saved); return; }
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) { root.setAttribute('data-theme', 'dark'); }
-  })();
-</script>
 </head>
 <body>
-
-<canvas id="fx" aria-hidden="true"></canvas>
-<canvas id="fx-cursor" aria-hidden="true"></canvas>
-
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="top">
-  <a class="who" href="./">
-    <img class="avatar" src="assets/pfp.png" alt="" width="30" height="30">
-    Omar Barood <span>THE SYRIAN DEV</span>
-  </a>
-  <div class="top-right">
-    <nav class="top-nav" aria-label="Sections">
+  <div class="top-in wrap">
+    <a class="who" href="./">Omar Barood <span>TheSyrianDev</span></a>
+    <nav class="top-nav" aria-label="Site">
+      <a class="wide" href="./#work">Work</a>
+      <a class="wide" href="./#about">About</a>
       <a href="projects.html" aria-current="page">Projects</a>
-      <a href="index.html#about">About</a>
-      <a href="index.html#background">Background</a>
       <a href="/LastSoft/">LastSoft</a>
       <a href="https://github.com/TheSyrianDev">GitHub</a>
     </nav>
-    <button class="theme" id="theme-toggle" type="button" aria-label="Theme: light" title="Theme: light">
-      <svg class="i-light" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-        <circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.4 12H2.2M21.8 12h-2.2M6.4 6.4 4.8 4.8M19.2 19.2l-1.6-1.6M17.6 6.4l1.6-1.6M4.8 19.2l1.6-1.6"/>
-      </svg>
-      <svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
-        <path d="M20 14.6A8.6 8.6 0 0 1 9.4 4a8.6 8.6 0 1 0 10.6 10.6z"/>
-      </svg>
-    </button>
   </div>
 </header>
 
 <main id="main">
-
   <section class="page-head wrap">
-    <p class="eyebrow">Projects</p>
-    <h1>One big thing, <em>and the tools it needed</em>.</h1>
+    <span class="label">Projects</span>
+    <h1>One big thing, <em>and the tools it needed.</em></h1>
     <p class="lede">
-      Last AI is the project I actually care about; the rest exist because it
-      would not work without them. Each repository is its own thing, with its
-      own release and its own limits.
+      Last AI is the project I care about; the rest exist because it would
+      not work without them. Each repository is its own thing, with its own
+      release and its own limits.
     </p>
   </section>
 
-  <section class="wrap project-page">
-    <article id="last-ai" class="featured featured-tall">
-      <span class="label">Flagship · main project</span>
-      <h2>Last AI</h2>
-      <p class="lead">
-        A local-first AI studio. A desktop app and a terminal client over a core
-        that runs on your machine: conversations, memory, tools, a team of
-        departments and workers, and spend limits that stop a run before it
-        costs you anything.
-      </p>
-      <p>
-        The point is ownership: loopback is the bus, the only network calls are
-        the ones a request you made implies, memory and roles are Markdown you
-        can open, and what the machine concluded about you is a file you can
-        edit or delete. Moving to a new laptop is copying a directory. It is
-        pre-release software and every README names the gaps.
-      </p>
-      <dl class="spec">
-        <div><dt>Status</dt><dd>0.1.0-alpha.3</dd></div>
-        <div><dt>Commands</dt><dd><code>lai</code> · <code>lastai</code></dd></div>
-        <div><dt>Runs on</dt><dd>Linux · Windows · macOS</dd></div>
-        <div><dt>Written in</dt><dd>Rust</dd></div>
-      </dl>
-      <p class="actions">
-        <a class="button" href="https://github.com/TheSyrianDev/LastAI">Repository</a>
-        <a class="button ghost" href="/LastSoft/docs/">Documentation</a>
-      </p>
-    </article>
-
-    <h2 class="block-title">Under the hood</h2>
-    <p class="sub">
-      Parts that stand alone. Somebody should be able to use the downloader and
-      never hear of the studio.
-    </p>
-
-    <ul class="work">
-      <li id="lastharness">
-        <span class="name"><a href="https://github.com/TheSyrianDev/LastHarness">LastHarness</a></span>
-        <p>
-          The harness underneath. Give it a model and a goal and it runs the
-          turn loop: prompt blocks, tool permissions, the team plan, the spend
-          ledger. No downloader, no engine.
+  <section class="row wrap" id="last-ai">
+    <div class="row-label"><span class="n">01</span><h2>Flagship</h2></div>
+    <div class="row-body">
+      <article class="feature">
+        <div class="feature-head">
+          <h3>Last AI</h3>
+          <span class="label">Main project</span>
+        </div>
+        <p class="lead">
+          A local-first AI studio. A desktop app and a terminal client over a
+          core that runs on your machine: conversations, memory, tools, a team
+          of departments and workers, and spend limits that stop a run before
+          it costs you anything.
         </p>
-        <span class="state">own repo · lh / lastharness</span>
-      </li>
-      <li id="lastengine">
-        <span class="name"><a href="https://github.com/TheSyrianDev/LastEngine">LastEngine</a></span>
         <p>
-          Inference, clean-room, in Rust. One backend trait (CUDA first, then
-          CPU, Vulkan, ROCm and Metal), a hardware probe, and a server that
-          speaks the local dialect.
+          The point is ownership. Loopback is the bus, and the only network
+          calls are the ones a request you made implies. Memory and roles are
+          Markdown you can open, and what the machine concluded about you is a
+          file you can edit or delete. Moving to a new laptop is copying a
+          directory. It is pre-release software and every README names the gaps.
         </p>
-        <span class="state">v0.1.0 · dev</span>
-      </li>
-      <li id="model-downloader">
-        <span class="name"><a href="https://github.com/TheSyrianDev/Last-Model-Downloader">Model-Downloader</a></span>
-        <p>
-          Models and datasets from the Hugging Face Hub and ModelScope, plus an
-          opt-in Pirate Face route: segmented, resumable, verified transfers
-          with a queue you can leave running and a lib crate you can embed.
-        </p>
-        <span class="state">v0.4.0-rc.1 · mdl</span>
-      </li>
-    </ul>
-
-    <h2 class="block-title">How I build</h2>
-    <ul class="principles">
-      <li>
-        <strong>Nothing rented.</strong> The work should still run when a
-        service, an account or a connection goes away.
-      </li>
-      <li>
-        <strong>Readable, portable.</strong> State is files in a folder, in
-        formats you already know.
-      </li>
-      <li>
-        <strong>Honest about the state.</strong> Version and gaps in every
-        README. No benchmarks I did not run, no screenshots I did not take.
-      </li>
-    </ul>
-
-    <div class="more-projects">
-      <h3>More to come</h3>
-      <p>
-        Smaller tools and experiments land here as they are finished. Nothing
-        is listed to fill the page. For now, the suite is the whole of it.
-      </p>
+        <dl class="spec">
+          <div><dt>Status</dt><dd>0.1.0-alpha.3</dd></div>
+          <div><dt>Commands</dt><dd><code>lai</code> · <code>lastai</code></dd></div>
+          <div><dt>Runs on</dt><dd>Linux · Windows · macOS</dd></div>
+          <div><dt>Written in</dt><dd>Rust</dd></div>
+        </dl>
+        <div class="actions">
+          <a class="button" href="/LastSoft/">Visit the site</a>
+          <a class="button ghost" href="https://github.com/TheSyrianDev/LastAI">Repository</a>
+          <a class="button ghost" href="/LastSoft/docs/">Documentation</a>
+        </div>
+      </article>
     </div>
   </section>
 
-  <section class="wrap">
-    <div class="docs">
-      <div>
-        <h3>See it running</h3>
-        <p>
-          Install commands, the files each part writes, what it deliberately
-          does not do, and where the suite is going.
-        </p>
+  <section class="row wrap" id="parts">
+    <div class="row-label"><span class="n">02</span><h2>Under the hood</h2></div>
+    <div class="row-body">
+      <p class="intro">Parts that stand alone. Somebody should be able to use the downloader and never hear of the studio.</p>
+      <ul class="parts">
+        <li class="part" id="lastharness">
+          <h3><a href="https://github.com/TheSyrianDev/LastHarness">LastHarness</a></h3>
+          <p>The harness underneath. Give it a model and a goal and it runs the turn loop: prompt blocks, tool permissions, the team plan, the spend ledger. No downloader, no engine.</p>
+          <span class="state">own repo · lh</span>
+        </li>
+        <li class="part" id="lastengine">
+          <h3><a href="https://github.com/TheSyrianDev/LastEngine">LastEngine</a></h3>
+          <p>Inference, clean-room, in Rust. One backend trait (CUDA first, then CPU, Vulkan, ROCm and Metal), a hardware probe, and a server that speaks the local dialect.</p>
+          <span class="state">v0.1.0 · dev</span>
+        </li>
+        <li class="part" id="model-downloader">
+          <h3><a href="https://github.com/TheSyrianDev/Last-Model-Downloader">Model-Downloader</a></h3>
+          <p>Models and datasets from the Hugging Face Hub and ModelScope, plus an opt-in Pirate Face route: segmented, resumable, verified transfers with a queue you can leave running and a lib crate you can embed.</p>
+          <span class="state">v0.4.0-rc.1 · mdl</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="row wrap" id="how">
+    <div class="row-label"><span class="n">03</span><h2>How I build</h2></div>
+    <div class="row-body">
+      <ul class="principles">
+        <li><strong>Nothing rented.</strong> The work should still run when a service, an account or a connection goes away.</li>
+        <li><strong>Readable, portable.</strong> State is files in a folder, in formats you already know.</li>
+        <li><strong>Honest about the state.</strong> Version and gaps in every README. No benchmarks I did not run, no screenshots I did not take.</li>
+      </ul>
+      <div class="note">
+        <div>
+          <h3>More to come</h3>
+          <p>Smaller tools and experiments land here once they are finished. Nothing is listed to fill the page; for now, the suite is the whole of it.</p>
+        </div>
+        <a class="button ghost" href="/LastSoft/docs/">Read the docs</a>
       </div>
-      <a class="button" href="/LastSoft/docs/">Read the docs</a>
     </div>
   </section>
 
-  <section id="contact" class="wrap">
-    <h2>Contact</h2>
-    <p class="sub">
-      Fastest by email. For anything about a project, the repositories are open
-      to issues.
-    </p>
-    <div class="contact">
+  <section class="row wrap" id="contact">
+    <div class="row-label"><span class="n">04</span><h2>Contact</h2></div>
+    <div class="row-body">
+      <p class="intro">Fastest by email. For anything about a project, the repositories are open to issues.</p>
       <a class="mail" href="mailto:omarbarood64@gmail.com">omarbarood64@gmail.com</a>
-      <a class="button ghost" href="https://github.com/TheSyrianDev">GitHub</a>
     </div>
   </section>
-
 </main>
 
-<footer class="wrap">
-  <span>© 2026 Omar Barood · TheSyrianDev</span>
-  <span>
-    <a href="./">Home</a> ·
-    <a href="https://github.com/TheSyrianDev">GitHub</a> ·
+<footer class="foot wrap">
+  <span>© 2026 Omar Barood</span>
+  <nav aria-label="Footer">
+    <a href="./">Home</a>
     <a href="/LastSoft/">LastSoft</a>
-  </span>
+    <a href="https://github.com/TheSyrianDev">GitHub</a>
+  </nav>
 </footer>
-
-<script src="theme.js" defer></script>
-<script type="module" src="fx.js"></script>
 </body>
 </html>

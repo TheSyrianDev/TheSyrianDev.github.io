@@ -5,191 +5,160 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Omar Barood - TheSyrianDev</title>
 <meta name="description" content="Omar Barood (TheSyrianDev): student, AI developer and technical support. Builds local-first AI software in Rust, most of it around Last AI.">
-<meta name="theme-color" content="#f7f3e8">
-<link rel="icon" href="assets/favicon-64.png" type="image/png">
+<meta name="theme-color" content="#16130f">
 <link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800&f[]=switzer@400,500&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
 <link rel="stylesheet" href="style.css">
-<script>
-  (function () {
-    var root = document.documentElement;
-    var saved = localStorage.getItem('theme');
-    if (saved) { root.setAttribute('data-theme', saved); return; }
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) { root.setAttribute('data-theme', 'dark'); }
-  })();
-</script>
 </head>
 <body>
-
-<canvas id="fx" aria-hidden="true"></canvas>
-<canvas id="fx-cursor" aria-hidden="true"></canvas>
-
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="top">
-  <a class="who" href="./">
-    <img class="avatar" src="assets/pfp.png" alt="" width="30" height="30">
-    Omar Barood <span>THE SYRIAN DEV</span>
-  </a>
-  <div class="top-right">
-    <nav class="top-nav" aria-label="Sections">
+  <div class="top-in wrap">
+    <a class="who" href="./">Omar Barood <span>TheSyrianDev</span></a>
+    <nav class="top-nav" aria-label="Site">
+      <a class="wide" href="#work">Work</a>
+      <a class="wide" href="#about">About</a>
       <a href="projects.html">Projects</a>
-      <a href="#about">About</a>
-      <a href="#background">Background</a>
       <a href="/LastSoft/">LastSoft</a>
       <a href="https://github.com/TheSyrianDev">GitHub</a>
     </nav>
-    <button class="theme" id="theme-toggle" type="button" aria-label="Theme: light" title="Theme: light">
-      <svg class="i-light" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-        <circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.4 12H2.2M21.8 12h-2.2M6.4 6.4 4.8 4.8M19.2 19.2l-1.6-1.6M17.6 6.4l1.6-1.6M4.8 19.2l1.6-1.6"/>
-      </svg>
-      <svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
-        <path d="M20 14.6A8.6 8.6 0 0 1 9.4 4a8.6 8.6 0 1 0 10.6 10.6z"/>
-      </svg>
-    </button>
   </div>
 </header>
 
 <main id="main">
-
   <section class="hero wrap">
     <div class="hero-copy">
-      <h1>Omar Barood, <em>TheSyrianDev</em>.</h1>
+      <h1>I build AI that runs on <em>your</em> machine.</h1>
       <p class="lede">
-        I build AI software that runs on the machine in front of you. Seven years
-        in the field, most of it spent on how models behave, what makes an agent
-        worth trusting, and what it takes to keep a whole stack local instead of
-        rented. My main project is <strong>Last AI</strong>.
+        I'm Omar Barood, TheSyrianDev. Seven years in software, most of it
+        spent on how models behave, what makes an agent worth trusting, and
+        what it takes to keep a whole stack local instead of rented. My main
+        project is <strong>Last AI</strong>.
       </p>
-      <ul class="facts">
-        <li>Rust</li>
-        <li>Linux · Windows</li>
-        <li>AI, agents, local inference</li>
-        <li>Technical support</li>
-      </ul>
-      <div class="hero-actions">
-        <a class="button" href="projects.html">All projects</a>
-        <a class="button ghost" href="mailto:omarbarood64@gmail.com">Email</a>
+      <p class="now">Now building Last AI <span class="mono">0.1.0-alpha.3</span></p>
+      <div class="actions">
+        <a class="button" href="projects.html">See the projects</a>
+        <a class="button ghost" href="mailto:omarbarood64@gmail.com">Email me</a>
       </div>
     </div>
-    <div class="hero-mark">
-      <img src="assets/pfp.png" alt="Omar Barood's monogram: the letters A, R and M" width="360" height="360">
-    </div>
+    <img class="mark" src="assets/pfp.png" alt="Omar Barood's monogram: the word OMAR, with a gold O" width="360" height="360">
   </section>
 
-  <section id="work" class="wrap">
-    <div class="section-head">
-      <h2>Selected work</h2>
-      <a class="more" href="projects.html">All projects</a>
-    </div>
-
-    <a class="featured" href="projects.html#last-ai">
-      <span class="label">Flagship</span>
-      <h3>Last AI</h3>
-      <p>
-        A local-first AI studio: a desktop app and a terminal client over a core
-        you run yourself. Conversations, memory kept as Markdown, tools with a
-        permission rule, a team of departments and workers, spend limits. Four
-        parts, one install, no service in the middle.
-      </p>
-      <span class="state">0.1.0-alpha.3 · <code>lai</code> / <code>lastai</code></span>
-    </a>
-
-    <ul class="work">
-      <li>
-        <span class="name"><a href="projects.html#lastharness">LastHarness</a></span>
-        <p>The turn loop underneath: prompt blocks, tool permissions, the team plan, the spend ledger.</p>
-        <span class="state">own repo · lh / lastharness</span>
-      </li>
-      <li>
-        <span class="name"><a href="projects.html#lastengine">LastEngine</a></span>
-        <p>Inference in Rust. One backend trait, a hardware probe, and a server that speaks the local dialect.</p>
-        <span class="state">v0.1.0 · dev</span>
-      </li>
-      <li>
-        <span class="name"><a href="projects.html#model-downloader">Model-Downloader</a></span>
-        <p>Models and datasets from the Hugging Face Hub and ModelScope, with segmented, resumable, verified transfers.</p>
-        <span class="state">v0.4.0-rc.1 · mdl</span>
-      </li>
-    </ul>
-  </section>
-
-  <section id="about" class="wrap">
-    <h2>About</h2>
-    <div class="about">
-      <div>
-        <p>I'm a student in my first year of secondary school, and I spend the rest of my time in software. Seven years in the field, and the thread through all of it is AI: reading how models actually work, testing where they fall over, and writing the plumbing that lets one run usefully on a normal machine instead of someone else's server.</p>
-        <p>I also do technical support, which is where most of what I know about software being <em>used</em> comes from: the difference between a feature that exists and a person who can get through it. That shows up in how I build: defaults explained, failures named, no telemetry quietly phoning home.</p>
-        <p>Most of what I make is open to read at <a href="https://github.com/TheSyrianDev">github.com/TheSyrianDev</a>, and the suite is published under <a href="/LastSoft/">LastSoft</a>.</p>
-      </div>
-      <aside class="aside">
-        <dl>
-          <dt>Now</dt>
-          <dd>Building Last AI, my main project.</dd>
-          <dt>Focus</dt>
-          <dd>Local-first AI, agent harnesses, Rust, Linux and Windows.</dd>
-          <dt>Also</dt>
-          <dd>Technical support: troubleshooting, setup, and teaching the thing rather than doing it for you.</dd>
-          <dt>Reach me</dt>
-          <dd><a href="mailto:omarbarood64@gmail.com">omarbarood64@gmail.com</a></dd>
+  <section class="row wrap" id="work">
+    <div class="row-label"><span class="n">01</span><h2>Work</h2></div>
+    <div class="row-body">
+      <article class="feature">
+        <div class="feature-head">
+          <h3>Last AI</h3>
+          <span class="label">Flagship</span>
+        </div>
+        <p class="lead">
+          A local-first AI studio: a desktop app and a terminal client over a
+          core you run yourself.
+        </p>
+        <p>
+          Conversations, memory kept as Markdown, tools behind a permission
+          rule, a team of departments and workers, spend limits. Four parts,
+          one install, no service in the middle.
+        </p>
+        <dl class="spec">
+          <div><dt>Status</dt><dd>0.1.0-alpha.3</dd></div>
+          <div><dt>Commands</dt><dd><code>lai</code> · <code>lastai</code></dd></div>
+          <div><dt>Runs on</dt><dd>Linux · Windows · macOS</dd></div>
+          <div><dt>Written in</dt><dd>Rust</dd></div>
         </dl>
-      </aside>
+        <div class="actions">
+          <a class="button" href="/LastSoft/">Visit the site</a>
+          <a class="button ghost" href="https://github.com/TheSyrianDev/LastAI">Source</a>
+        </div>
+      </article>
+
+      <ul class="parts">
+        <li class="part">
+          <h3><a href="projects.html#lastharness">LastHarness</a></h3>
+          <p>The turn loop underneath: prompt blocks, tool permissions, the team plan, the spend ledger.</p>
+          <span class="state">own repo</span>
+        </li>
+        <li class="part">
+          <h3><a href="projects.html#lastengine">LastEngine</a></h3>
+          <p>Inference in Rust. One backend trait, a hardware probe, and a server that speaks the local dialect.</p>
+          <span class="state">v0.1.0 · dev</span>
+        </li>
+        <li class="part">
+          <h3><a href="projects.html#model-downloader">Model-Downloader</a></h3>
+          <p>Models and datasets from the Hugging Face Hub and ModelScope, with segmented, resumable, verified transfers.</p>
+          <span class="state">v0.4.0-rc.1</span>
+        </li>
+      </ul>
     </div>
   </section>
 
-  <section id="background" class="wrap">
-    <h2>Background</h2>
-    <p class="sub">School, languages, and the things I am actually good at.</p>
-    <div class="grid-3">
-      <div>
-        <h3>Education</h3>
-        <p>Secondary school, first year (10th grade).</p>
-        <p>Self-taught in software: seven years in the field, learning by building and by reading other people's code.</p>
+  <section class="row wrap" id="about">
+    <div class="row-label"><span class="n">02</span><h2>About</h2></div>
+    <div class="row-body">
+      <div class="prose">
+        <p>I'm a student in my first year of secondary school, and I spend the rest of my time in software.</p>
+        <p>The thread through all of it is AI: reading how models actually work, testing where they fall over, and writing the plumbing that lets one run usefully on a normal machine instead of someone else's server.</p>
+        <p>I also do technical support, which is where most of what I know about software being <em>used</em> comes from: the difference between a feature that exists and a person who can get through it. That shows up in how I build: defaults explained, failures named, no telemetry quietly phoning home.</p>
       </div>
-      <div>
-        <h3>Languages</h3>
-        <ul>
-          <li>Arabic</li>
-          <li>Turkish</li>
-          <li>English</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Skills</h3>
-        <ul>
-          <li>AI fluency: models, prompting, agent behaviour</li>
-          <li>Programming and development</li>
-          <li>Windows and Linux</li>
-          <li>Technical support</li>
-        </ul>
+      <dl class="facts">
+        <div><dt>Now</dt><dd>Building Last AI, my main project.</dd></div>
+        <div><dt>Focus</dt><dd>Local-first AI, agent harnesses, Rust, Linux and Windows.</dd></div>
+        <div><dt>Also</dt><dd>Technical support: troubleshooting, setup, and teaching the thing rather than doing it for you.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="row wrap" id="background">
+    <div class="row-label"><span class="n">03</span><h2>Background</h2></div>
+    <div class="row-body">
+      <div class="cols">
+        <div>
+          <h3>Education</h3>
+          <p>Secondary school, first year (10th grade).</p>
+          <p>Self-taught in software: seven years of learning by building and by reading other people's code.</p>
+        </div>
+        <div>
+          <h3>Languages</h3>
+          <ul>
+            <li>Arabic</li>
+            <li>Turkish</li>
+            <li>English</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Skills</h3>
+          <ul>
+            <li>Models, prompting, agent behaviour</li>
+            <li>Programming in Rust</li>
+            <li>Windows and Linux</li>
+            <li>Technical support</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="contact" class="wrap">
-    <h2>Contact</h2>
-    <p class="sub">Fastest by email. For anything about the projects, the repositories are open to issues.</p>
-    <div class="contact">
+  <section class="row wrap" id="contact">
+    <div class="row-label"><span class="n">04</span><h2>Contact</h2></div>
+    <div class="row-body">
+      <p class="intro">Fastest by email. For anything about a project, the repositories are open to issues.</p>
       <a class="mail" href="mailto:omarbarood64@gmail.com">omarbarood64@gmail.com</a>
-      <a class="button ghost" href="https://github.com/TheSyrianDev">GitHub</a>
     </div>
   </section>
-
 </main>
 
-<footer class="wrap">
-  <span>© 2026 Omar Barood · TheSyrianDev</span>
-  <span>
-    <a href="projects.html">Projects</a> ·
-    <a href="https://github.com/TheSyrianDev">GitHub</a> ·
+<footer class="foot wrap">
+  <span>© 2026 Omar Barood</span>
+  <nav aria-label="Footer">
+    <a href="projects.html">Projects</a>
     <a href="/LastSoft/">LastSoft</a>
-  </span>
+    <a href="https://github.com/TheSyrianDev">GitHub</a>
+  </nav>
 </footer>
-
-<script src="theme.js" defer></script>
-<script type="module" src="fx.js"></script>
 </body>
 </html>
