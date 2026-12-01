@@ -49,7 +49,7 @@
     let renderer;
     try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" }); } catch { return; }
 
-    const COUNT = 220, LINK = 9, MAX_LINKS = 420;
+    const COUNT = 440, LINK = 7.5, MAX_LINKS = 760;
     renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 
@@ -86,6 +86,11 @@
       size: 1.5, map: dot([[0, 1], [0.3, 0.7], [1, 0]]), vertexColors: true, transparent: true, opacity: 0.8, depthWrite: false,
     });
     scene.add(new THREE.Points(geo, pointsMat));
+    // a wide soft halo on every star, same positions and colours
+    const haloMat = new THREE.PointsMaterial({
+      size: 5.5, map: dot([[0, 0.55], [0.22, 0.2], [1, 0]]), vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    scene.add(new THREE.Points(geo, haloMat));
 
     const lp = new Float32Array(pairs.length * 3);
     const lg = new THREE.BufferGeometry();
@@ -104,6 +109,9 @@
       gold = new THREE.Color(light ? "#a6720c" : "#e3b24f");
       lineMat.color.copy(gold); glowMat.color.copy(gold);
       pointsMat.opacity = light ? 0.9 : 1;
+      haloMat.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+      haloMat.opacity = light ? 0.28 : 0.55;
+      haloMat.needsUpdate = true;
       lineMat.opacity = light ? 0.16 : 0.22;
     };
     tint();
@@ -123,8 +131,13 @@
     // View: yaw and pitch from the pointer, plus the panorama's own turn.
     // View. yaw/pitch carry the panorama and never snap back; off* is the
     // pointer's pull, measured from where the pointer was when it woke the view.
-    const PMAX = 0.45;   // how far up or down the panorama tilts before it turns back
-    const view = { yaw: 0, pitch: 0, offYaw: 0, offPitch: 0, speed: 0, pv: 0, dir: 1, wasStill: true, ax: 0, ay: 0 };
+    const PMAX = 0.45;       // how far up or down the panorama tilts
+    const RAMP_UP = 7;       // seconds from rest to top speed once the pointer stops
+    const RAMP_DOWN = 1.2;   // seconds to come to rest once it moves
+    const TOP_YAW = 0.09;    // rad/s sideways at top speed
+    const TOP_PHASE = 0.16;  // rad/s through the up-and-down wave at top speed (one wave ~40 s)
+    const smooth = (x) => x * x * (3 - 2 * x);   // ease in and out
+    const view = { yaw: 0, pitch: 0, offYaw: 0, offPitch: 0, ramp: 0, phase: 0, wasStill: true, ax: 0, ay: 0 };
     const push = new Float32Array(COUNT * 2);   // each star's eased drift away from the pointer, in screen units
     const v = new THREE.Vector3(), euler = new THREE.Euler(0, 0, 0, "YXZ"), m = new THREE.Matrix4();
     let prev = 0;
@@ -136,21 +149,25 @@
 
       const still = idle(now) || !ptr.seen;
       if (still && !view.wasStill) {
-        // resting: keep the view exactly where the pointer left it
+        // resting: keep the view exactly where the pointer left it, and pick
+        // up the wave at that height, heading the way it was heading
         view.yaw += view.offYaw; view.pitch += view.offPitch; view.offYaw = view.offPitch = 0;
-        view.pitch = Math.max(-PMAX, Math.min(PMAX, view.pitch));
+        view.pitch = Math.max(-PMAX * 0.98, Math.min(PMAX * 0.98, view.pitch));
+        const a = Math.asin(view.pitch / PMAX);
+        view.phase = Math.cos(view.phase) >= 0 ? a : Math.PI - a;
       }
       if (!still && view.wasStill) { view.ax = ptr.x; view.ay = ptr.y; }
       view.wasStill = still;
 
-      // the panorama: turn sideways, and drift up to the top, then down to the bottom, and back
-      const ease = 1 - Math.exp(-dt * (still ? 0.6 : 2.5));
-      view.speed += ((still ? 0.075 : 0) - view.speed) * ease;
-      if (still && view.pitch >= PMAX && view.dir > 0) view.dir = -1;
-      if (still && view.pitch <= -PMAX && view.dir < 0) view.dir = 1;
-      view.pv += ((still ? view.dir * 0.055 : 0) - view.pv) * ease;
-      view.yaw += view.speed * dt;
-      view.pitch += view.pv * dt;
+      // the panorama speeds up slowly to a top speed, and slows when the pointer moves.
+      // Height follows a sine wave; the sideways turn breathes with its cosine.
+      view.ramp = Math.max(0, Math.min(1, view.ramp + (still ? dt / RAMP_UP : -dt / RAMP_DOWN)));
+      const sp = smooth(view.ramp);
+      if (sp > 0) {
+        view.phase += sp * TOP_PHASE * dt;
+        view.yaw += sp * TOP_YAW * (1 + 0.35 * Math.cos(view.phase)) * dt;
+        view.pitch = PMAX * Math.sin(view.phase);
+      }
 
       // the pointer pulls the view from there
       const pull = 1 - Math.exp(-dt * 2.2);
