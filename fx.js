@@ -1,7 +1,8 @@
 /* Gold constellation behind the hero.
    The stars sit on a sphere around the camera. Moving the pointer turns the
    view toward it, and stars near the pointer drift away from it and brighten.
-   Every star trails a motion-blur streak while the view turns.
+   Stars are small sparkles, each spinning at its own speed, and every star
+   leaves a fading trail behind it as it moves across the screen.
    Leave the pointer still for a few seconds and the view starts turning on its
    own from wherever it is, like a slow panorama, drifting up to the top, then
    down to the bottom, and back; move it again and the turn eases off there.
@@ -80,16 +81,76 @@
         if (base[i].distanceTo(base[j]) < LINK) pairs.push(i, j);
 
     const pos = new Float32Array(COUNT * 3), col = new Float32Array(COUNT * 3);
+    const spinA = new Float32Array(COUNT * 2), sizeA = new Float32Array(COUNT), shapeA = new Float32Array(COUNT);
+    for (let i = 0; i < COUNT; i++) {
+      spinA[i * 2] = Math.random() * 6.28;
+      spinA[i * 2 + 1] = (Math.random() < 0.5 ? -1 : 1) * (0.15 + Math.random() ** 2 * 2.6);   // rad/s, most slow, a few fast
+      sizeA[i] = 1.7 + Math.random() ** 3 * 2.6;
+      shapeA[i] = Math.random() < 0.7 ? 0 : 1;   // four-point sparkle or five-point star
+    }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    const pointsMat = new THREE.PointsMaterial({
-      size: 1.5, map: dot([[0, 1], [0.3, 0.7], [1, 0]]), vertexColors: true, transparent: true, opacity: 0.8, depthWrite: false,
+    geo.setAttribute("aCol", geo.attributes.color);
+    geo.setAttribute("aSpin", new THREE.BufferAttribute(spinA, 2));
+    geo.setAttribute("aSize", new THREE.BufferAttribute(sizeA, 1));
+    geo.setAttribute("aShape", new THREE.BufferAttribute(shapeA, 1));
+
+    // Two star shapes side by side in one texture.
+    const starTex = (() => {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 128;
+      const g = c.getContext("2d");
+      const star = (cx, n, inner) => {
+        g.save(); g.translate(cx, 64);
+        const glow = g.createRadialGradient(0, 0, 0, 0, 0, 60);
+        glow.addColorStop(0, "rgba(255,255,255,.55)"); glow.addColorStop(0.25, "rgba(255,255,255,.12)"); glow.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = glow; g.fillRect(-64, -64, 128, 128);
+        g.beginPath();
+        for (let k = 0; k < n * 2; k++) {
+          const r = k % 2 ? inner : 58, a = (k / (n * 2)) * Math.PI * 2 - Math.PI / 2;
+          g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        g.closePath(); g.fillStyle = "#fff"; g.fill();
+        g.restore();
+      };
+      star(64, 4, 11); star(192, 5, 24);
+      const t = new THREE.CanvasTexture(c); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+      return t;
+    })();
+    const pointsMat = new THREE.ShaderMaterial({
+      uniforms: { uMap: { value: starTex }, uTime: { value: 0 }, uScale: { value: 400 }, uOpacity: { value: 1 }, uSizeK: { value: 1 },
+        uGold: { value: new THREE.Color("#e3b24f") }, uCore: { value: new THREE.Color("#fff1cf") } },
+      transparent: true, depthWrite: false,
+      vertexShader: `
+        attribute vec3 aCol; attribute vec2 aSpin; attribute float aSize; attribute float aShape;
+        uniform float uTime, uScale, uSizeK;
+        varying vec3 vCol; varying float vAng, vShape;
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = aSize * uSizeK * uScale / -mv.z;
+          vCol = aCol; vAng = aSpin.x + aSpin.y * uTime; vShape = aShape;
+        }`,
+      fragmentShader: `
+        uniform sampler2D uMap; uniform float uOpacity; uniform vec3 uGold, uCore;
+        varying vec3 vCol; varying float vAng, vShape;
+        void main() {
+          vec2 p = gl_PointCoord - 0.5;
+          float c = cos(vAng), s = sin(vAng);
+          p = mat2(c, -s, s, c) * p;
+          if (dot(p, p) > 0.25) discard;
+          vec2 uv = vec2((p.x + 0.5 + vShape) * 0.5, 0.5 - p.y);
+          // brightness rides in the colour; turn it into alpha and a paler core
+          float b = vCol.r / max(uGold.r, 0.001);
+          float t = texture2D(uMap, uv).a;
+          vec3 col = mix(uGold, uCore, clamp(b - 0.45, 0.0, 1.0) * 0.8 * smoothstep(0.4, 1.0, t));
+          gl_FragColor = vec4(col, t * clamp(b, 0.3, 1.0) * uOpacity);
+        }`,
     });
     scene.add(new THREE.Points(geo, pointsMat));
     // a wide soft halo on every star, same positions and colours
     const haloMat = new THREE.PointsMaterial({
-      size: 5.5, map: dot([[0, 0.55], [0.22, 0.2], [1, 0]]), vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending,
+      size: 5, map: dot([[0, 0.4], [0.22, 0.12], [1, 0]]), vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     scene.add(new THREE.Points(geo, haloMat));
 
@@ -99,16 +160,48 @@
     const lineMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.16, depthWrite: false });
     scene.add(new THREE.LineSegments(lg, lineMat));
 
-    // Motion blur: every star trails a streak back along the way the view is
-    // turning, longer the faster it turns, fading from the star to nothing.
-    const sp3 = new Float32Array(COUNT * 6), sc4 = new Float32Array(COUNT * 8);
-    const sg = new THREE.BufferGeometry();
-    sg.setAttribute("position", new THREE.BufferAttribute(sp3, 3));
-    sg.setAttribute("color", new THREE.BufferAttribute(sc4, 4));
-    const streakMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-    const streaks = new THREE.LineSegments(sg, streakMat);
-    streaks.frustumCulled = false;
-    scene.add(streaks);
+    // Trails: every star leaves a fading line behind it across the screen.
+    // Its last few screen positions are kept and drawn back through the
+    // current view, so the line shows exactly the path it took.
+    const SEG = 18, STEP = 16;   // samples kept, ms between samples (about 0.3 s of trail)
+    const hist = new Float32Array(COUNT * SEG * 3);
+    let head = 0, filled = false, lastSample = 0;
+    const tp = new Float32Array(COUNT * SEG * 6), tc = new Float32Array(COUNT * SEG * 8);
+    const tg = new THREE.BufferGeometry();
+    tg.setAttribute("position", new THREE.BufferAttribute(tp, 3));
+    tg.setAttribute("color", new THREE.BufferAttribute(tc, 4));
+    const trailMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const trails = new THREE.LineSegments(tg, trailMat);
+    trails.frustumCulled = false;
+    scene.add(trails);
+    // and a comet tail of soft dots on the same samples, shrinking and fading
+    const gp = new Float32Array(COUNT * SEG * 3), ga = new Float32Array(COUNT * SEG), gs = new Float32Array(COUNT * SEG);
+    const gg = new THREE.BufferGeometry();
+    gg.setAttribute("position", new THREE.BufferAttribute(gp, 3));
+    gg.setAttribute("aA", new THREE.BufferAttribute(ga, 1));
+    gg.setAttribute("aS", new THREE.BufferAttribute(gs, 1));
+    const ghostMat = new THREE.ShaderMaterial({
+      uniforms: { uScale: { value: 400 }, uGold: { value: new THREE.Color("#e3b24f") }, uK: { value: 1 } },
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `
+        attribute float aA, aS; uniform float uScale; varying float vA;
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = aA > 0.003 ? aS * uScale / -mv.z : 0.0;
+          vA = aA;
+        }`,
+      fragmentShader: `
+        uniform vec3 uGold; uniform float uK; varying float vA;
+        void main() {
+          float d = length(gl_PointCoord - 0.5) * 2.0;
+          gl_FragColor = vec4(uGold, vA * uK * smoothstep(1.0, 0.0, d));
+        }`,
+    });
+    const ghosts = new THREE.Points(gg, ghostMat);
+    ghosts.frustumCulled = false;
+    scene.add(ghosts);
+    const ndc = new Float32Array((SEG + 1) * 3), wp = new Float32Array((SEG + 1) * 3);
 
     const glowMat = new THREE.SpriteMaterial({ map: dot([[0, 0.55], [0.45, 0.14], [1, 0]]), transparent: true, opacity: 0, depthWrite: false });
     const glow = new THREE.Sprite(glowMat);
@@ -120,61 +213,30 @@
       const light = document.documentElement.dataset.theme === "light";
       gold = new THREE.Color(light ? "#a6720c" : "#e3b24f");
       lineMat.color.copy(gold); glowMat.color.copy(gold);
-      pointsMat.opacity = light ? 0.9 : 1;
+      pointsMat.uniforms.uGold.value.copy(gold);
+      pointsMat.uniforms.uCore.value.set(light ? "#6b4706" : "#fff1cf");
+      pointsMat.uniforms.uOpacity.value = light ? 0.55 : 1;
+      pointsMat.uniforms.uSizeK.value = light ? 0.75 : 1;
       haloMat.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
-      haloMat.opacity = light ? 0.28 : 0.55;
+      haloMat.opacity = light ? 0.18 : 0.3;
       haloMat.needsUpdate = true;
-      streakMat.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
-      streakMat.needsUpdate = true;
+      trailMat.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+      trailMat.needsUpdate = true;
+      ghostMat.uniforms.uGold.value.copy(gold);
+      ghostMat.uniforms.uK.value = light ? 0.45 : 1.3;
+      ghostMat.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+      ghostMat.needsUpdate = true;
       lineMat.opacity = light ? 0.16 : 0.22;
     };
     tint();
     document.addEventListener("themechange", tint);
-
-    // Afterimage: each frame is drawn into a buffer, then kept as the brighter
-    // of itself and the last result faded a little. Fast turns leave smears;
-    // at rest the fade is total and the picture is just the frame.
-    const rt = () => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
-    const rtScene = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
-    let accA = rt(), accB = rt();
-    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
-    const post = new THREE.Scene(); post.add(quad);
-    const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const vert = "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
-    const mixMat = new THREE.ShaderMaterial({
-      uniforms: { tCur: { value: null }, tPrev: { value: null }, damp: { value: 0 } },
-      vertexShader: vert, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
-      fragmentShader: "uniform sampler2D tCur, tPrev; uniform float damp; varying vec2 vUv;" +
-        "void main() { gl_FragColor = max(texture2D(tCur, vUv), texture2D(tPrev, vUv) * damp); }",
-    });
-    const copyMat = new THREE.ShaderMaterial({
-      uniforms: { t: { value: null } }, vertexShader: vert, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
-      fragmentShader: "uniform sampler2D t; varying vec2 vUv; void main() { gl_FragColor = texture2D(t, vUv); }",
-    });
-    const draw = (damp) => {
-      if (damp < 0.01) { renderer.setRenderTarget(null); renderer.render(scene, camera); fresh = true; return; }
-      if (fresh) { // starting a smear: forget whatever the buffers held
-        for (const t of [accA, accB]) { renderer.setRenderTarget(t); renderer.clear(); }
-        fresh = false;
-      }
-      renderer.setRenderTarget(rtScene); renderer.clear(); renderer.render(scene, camera);
-      quad.material = mixMat;
-      mixMat.uniforms.tCur.value = rtScene.texture; mixMat.uniforms.tPrev.value = accA.texture; mixMat.uniforms.damp.value = damp;
-      renderer.setRenderTarget(accB); renderer.render(post, flat);
-      quad.material = copyMat; copyMat.uniforms.t.value = accB.texture;
-      renderer.setRenderTarget(null); renderer.render(post, flat);
-      [accA, accB] = [accB, accA];
-    };
-    let fresh = true;
 
     let aspect = 1;
     const resize = () => {
       const w = stage.clientWidth, h = stage.clientHeight;
       if (!w || !h) return;
       renderer.setSize(w, h, false);
-      const db = renderer.getDrawingBufferSize(new THREE.Vector2());
-      for (const t of [rtScene, accA, accB]) t.setSize(db.x, db.y);
-      fresh = true;
+      pointsMat.uniforms.uScale.value = ghostMat.uniforms.uScale.value = renderer.getDrawingBufferSize(new THREE.Vector2()).y / 2;
       aspect = w / h;
       camera.aspect = aspect; camera.updateProjectionMatrix();
     };
@@ -189,15 +251,11 @@
     const RAMP_DOWN = 1.2;   // seconds to come to rest once it moves
     const TOP_YAW = 0.42;    // rad/s sideways at top speed (a full turn ~15 s)
     const TOP_PHASE = 0.45;  // rad/s through the up-and-down wave at top speed (one wave ~14 s)
-    const BLUR = 0.16;       // seconds of motion each streak shows
-    const TRAIL = 0.11;      // afterimage fade time at full speed, seconds
-    const FOV = 62, WARP = 16;   // the lens widens a little at speed
+    const FOV = 62, WARP = 8;    // the lens widens a little at speed
     const smooth = (x) => x * x * (3 - 2 * x);   // ease in and out
     const view = { yaw: 0, pitch: 0, offYaw: 0, offPitch: 0, ramp: 0, phase: 0, wasStill: true, ax: 0, ay: 0 };
     const push = new Float32Array(COUNT * 2);   // each star's eased drift away from the pointer, in screen units
-    const v = new THREE.Vector3(), w = new THREE.Vector3(), euler = new THREE.Euler(0, 0, 0, "YXZ");
-    const qPrev = new THREE.Quaternion(), qd = new THREE.Quaternion(), qBlur = new THREE.Quaternion();
-    const omega = new THREE.Vector3();   // smoothed angular velocity of the view, rad/s
+    const v = new THREE.Vector3(), euler = new THREE.Euler(0, 0, 0, "YXZ");
     let prev = 0;
 
     const frame = (now) => {
@@ -233,23 +291,14 @@
       view.offPitch += ((still ? 0 : (ptr.y - view.ay) * 0.25) - view.offPitch) * pull;
       const pitch = Math.max(-PMAX - 0.15, Math.min(PMAX + 0.15, view.pitch + view.offPitch));
       euler.set(pitch, view.yaw + view.offYaw, 0);
-      qPrev.copy(camera.quaternion);
       camera.quaternion.setFromEuler(euler);
       const fov = FOV + WARP * sp;
       if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
       camera.updateMatrixWorld();
 
-      // how fast the view turns, from this frame's change in orientation
-      if (dt > 0) {
-        qd.copy(qPrev).invert().premultiply(camera.quaternion);
-        if (qd.w < 0) { qd.x = -qd.x; qd.y = -qd.y; qd.z = -qd.z; qd.w = -qd.w; }
-        const ang = 2 * Math.acos(Math.min(1, qd.w)), sn = Math.sqrt(Math.max(1e-12, 1 - qd.w * qd.w));
-        w.set(qd.x / sn, qd.y / sn, qd.z / sn).multiplyScalar(ang > 1e-6 ? ang / dt : 0);
-        omega.lerp(w, 1 - Math.exp(-dt * 12));
-      }
-      const spin = omega.length();
-      if (spin > 1e-4) qBlur.setFromAxisAngle(w.copy(omega).divideScalar(spin), spin * BLUR);
-      else qBlur.identity();
+      const sample = !filled || now - lastSample >= STEP;
+      if (sample) { head = (head + 1) % SEG; lastSample = now; }
+      pointsMat.uniforms.uTime.value = now / 1000;
 
       const t = now / 1000, reach = 0.32, active = !still;
       for (let i = 0; i < COUNT; i++) {
@@ -265,7 +314,8 @@
         }
         push[i * 2] += (tx - push[i * 2]) * (1 - Math.exp(-dt * 6));
         push[i * 2 + 1] += (ty - push[i * 2 + 1]) * (1 - Math.exp(-dt * 6));
-        if (v.z < 1) {
+        const front = v.z < 1;
+        if (front) {
           v.x += push[i * 2]; v.y += push[i * 2 + 1];
           v.unproject(camera);
         } else v.copy(base[i]);
@@ -273,18 +323,45 @@
         const b = 0.55 + 0.3 * Math.sin(t * twinkle[i * 2 + 1] + twinkle[i * 2]) + lit * 0.9;
         col[i * 3] = gold.r * b; col[i * 3 + 1] = gold.g * b; col[i * 3 + 2] = gold.b * b;
 
-        // streak: from the star back to where it sat a moment ago on screen
-        const o = i * 6, c = i * 8;
-        sp3[o] = v.x; sp3[o + 1] = v.y; sp3[o + 2] = v.z;
-        w.copy(v).applyQuaternion(qBlur);
-        sp3[o + 3] = w.x; sp3[o + 4] = w.y; sp3[o + 5] = w.z;
-        const a = Math.min(0.8, spin * 1.3) * Math.min(1.4, b);
-        sc4[c] = gold.r; sc4[c + 1] = gold.g; sc4[c + 2] = gold.b; sc4[c + 3] = a;
-        sc4[c + 4] = gold.r; sc4[c + 5] = gold.g; sc4[c + 6] = gold.b; sc4[c + 7] = 0;
+        // trail: now, then the kept samples newest to oldest
+        const h = i * SEG * 3;
+        if (front) v.project(camera); else v.set(9, 9, 2);
+        if (sample) {
+          if (!filled) for (let k = 0; k < SEG; k++) hist.set([v.x, v.y, v.z], h + k * 3);
+          else hist.set([v.x, v.y, v.z], h + head * 3);
+        }
+        ndc[0] = v.x; ndc[1] = v.y; ndc[2] = v.z;
+        for (let k = 1; k <= SEG; k++) {
+          const q = h + ((head - k + 1 + SEG) % SEG) * 3;
+          ndc[k * 3] = hist[q]; ndc[k * 3 + 1] = hist[q + 1]; ndc[k * 3 + 2] = hist[q + 2];
+        }
+        for (let k = 0; k <= SEG; k++) {
+          if (ndc[k * 3 + 2] >= 1) continue;
+          v.set(ndc[k * 3], ndc[k * 3 + 1], ndc[k * 3 + 2]).unproject(camera);
+          wp[k * 3] = v.x; wp[k * 3 + 1] = v.y; wp[k * 3 + 2] = v.z;
+        }
+        for (let k = 0; k < SEG; k++) {
+          const a = k * 3, bq = a + 3, o = (i * SEG + k) * 6, c = (i * SEG + k) * 8;
+          const ok = ndc[a + 2] < 1 && ndc[bq + 2] < 1 && Math.abs(ndc[a] - ndc[bq]) < 0.5 && Math.abs(ndc[a + 1] - ndc[bq + 1]) < 0.5;
+          tp[o] = wp[a]; tp[o + 1] = wp[a + 1]; tp[o + 2] = wp[a + 2];
+          tp[o + 3] = wp[bq]; tp[o + 4] = wp[bq + 1]; tp[o + 5] = wp[bq + 2];
+          const a0 = ok ? 0.55 * Math.min(1.4, b) * (1 - k / SEG) : 0, a1 = ok ? 0.55 * Math.min(1.4, b) * (1 - (k + 1) / SEG) : 0;
+          tc[c] = gold.r; tc[c + 1] = gold.g; tc[c + 2] = gold.b; tc[c + 3] = a0;
+          tc[c + 4] = gold.r; tc[c + 5] = gold.g; tc[c + 6] = gold.b; tc[c + 7] = a1;
+          // dot at the older end of this piece; hidden when the star has not moved
+          const g = i * SEG + k, moved = Math.hypot(ndc[a] - ndc[bq], ndc[a + 1] - ndc[bq + 1]) > 0.0015;
+          gp[g * 3] = wp[bq]; gp[g * 3 + 1] = wp[bq + 1]; gp[g * 3 + 2] = wp[bq + 2];
+          const u = 1 - (k + 1) / (SEG + 1);
+          ga[g] = ok && moved ? 0.4 * u * Math.min(1.2, b) : 0;
+          gs[g] = sizeA[i] * (0.18 + 0.32 * u);
+        }
       }
-      sg.attributes.position.needsUpdate = true;
-      sg.attributes.color.needsUpdate = true;
-      streaks.visible = spin > 0.02;
+      if (sample) filled = true;
+      tg.attributes.position.needsUpdate = true;
+      tg.attributes.color.needsUpdate = true;
+      gg.attributes.position.needsUpdate = true;
+      gg.attributes.aA.needsUpdate = true;
+      gg.attributes.aS.needsUpdate = true;
       geo.attributes.position.needsUpdate = true;
       geo.attributes.color.needsUpdate = true;
       for (let p = 0; p < pairs.length; p++) {
@@ -299,9 +376,7 @@
       glowMat.opacity += ((still ? 0 : 0.22) - glowMat.opacity) * k;
 
       tiltFrame(now, dt, view.yaw);
-      // longer smears the faster the view turns; none at rest
-      const tau = (document.documentElement.dataset.theme === "light" ? 0.6 : 1) * TRAIL * Math.min(1, Math.max(0, (spin - 0.03) / 0.35));
-      draw(tau > 0.004 ? Math.exp(-Math.max(dt, 1 / 120) / tau) : 0);
+      renderer.render(scene, camera);
     };
 
     let raf = 0, inView = true;
