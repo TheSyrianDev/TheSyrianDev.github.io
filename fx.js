@@ -2,7 +2,8 @@
    The stars sit on a sphere around the camera. Moving the pointer turns the
    view toward it, and stars near the pointer drift away from it and brighten.
    Leave the pointer still for a few seconds and the view starts turning on its
-   own, like a slow panorama; move it again and the turn eases off where it is.
+   own from wherever it is, like a slow panorama, drifting up to the top, then
+   down to the bottom, and back; move it again and the turn eases off there.
    The monogram tilts toward the pointer and sways with the panorama.
    Runs only while the hero is on screen and the tab is visible. Without WebGL,
    with reduced motion or if three.js fails to load, the CSS dots on .stage stay
@@ -120,7 +121,10 @@
     new ResizeObserver(resize).observe(stage);
 
     // View: yaw and pitch from the pointer, plus the panorama's own turn.
-    const view = { yaw: 0, pitch: 0, spin: 0, speed: 0 };
+    // View. yaw/pitch carry the panorama and never snap back; off* is the
+    // pointer's pull, measured from where the pointer was when it woke the view.
+    const PMAX = 0.45;   // how far up or down the panorama tilts before it turns back
+    const view = { yaw: 0, pitch: 0, offYaw: 0, offPitch: 0, speed: 0, pv: 0, dir: 1, wasStill: true, ax: 0, ay: 0 };
     const push = new Float32Array(COUNT * 2);   // each star's eased drift away from the pointer, in screen units
     const v = new THREE.Vector3(), euler = new THREE.Euler(0, 0, 0, "YXZ"), m = new THREE.Matrix4();
     let prev = 0;
@@ -131,12 +135,29 @@
       ptr.x += (ptr.tx - ptr.x) * k; ptr.y += (ptr.ty - ptr.y) * k;
 
       const still = idle(now) || !ptr.seen;
-      view.speed += ((still ? 0.075 : 0) - view.speed) * (1 - Math.exp(-dt * (still ? 0.6 : 2.5)));
-      view.spin += view.speed * dt;
-      const yawT = still ? 0 : -ptr.x * 0.45, pitchT = still ? Math.sin(now / 9000) * 0.08 : ptr.y * 0.25;
-      view.yaw += (yawT - view.yaw) * (1 - Math.exp(-dt * 2.2));
-      view.pitch += (pitchT - view.pitch) * (1 - Math.exp(-dt * 2.2));
-      euler.set(view.pitch, view.spin + view.yaw, 0);
+      if (still && !view.wasStill) {
+        // resting: keep the view exactly where the pointer left it
+        view.yaw += view.offYaw; view.pitch += view.offPitch; view.offYaw = view.offPitch = 0;
+        view.pitch = Math.max(-PMAX, Math.min(PMAX, view.pitch));
+      }
+      if (!still && view.wasStill) { view.ax = ptr.x; view.ay = ptr.y; }
+      view.wasStill = still;
+
+      // the panorama: turn sideways, and drift up to the top, then down to the bottom, and back
+      const ease = 1 - Math.exp(-dt * (still ? 0.6 : 2.5));
+      view.speed += ((still ? 0.075 : 0) - view.speed) * ease;
+      if (still && view.pitch >= PMAX && view.dir > 0) view.dir = -1;
+      if (still && view.pitch <= -PMAX && view.dir < 0) view.dir = 1;
+      view.pv += ((still ? view.dir * 0.055 : 0) - view.pv) * ease;
+      view.yaw += view.speed * dt;
+      view.pitch += view.pv * dt;
+
+      // the pointer pulls the view from there
+      const pull = 1 - Math.exp(-dt * 2.2);
+      view.offYaw += ((still ? 0 : -(ptr.x - view.ax) * 0.45) - view.offYaw) * pull;
+      view.offPitch += ((still ? 0 : (ptr.y - view.ay) * 0.25) - view.offPitch) * pull;
+      const pitch = Math.max(-PMAX - 0.15, Math.min(PMAX + 0.15, view.pitch + view.offPitch));
+      euler.set(pitch, view.yaw + view.offYaw, 0);
       camera.quaternion.setFromEuler(euler);
       camera.updateMatrixWorld();
 
@@ -175,7 +196,7 @@
       glow.position.copy(v);
       glowMat.opacity += ((still ? 0 : 0.22) - glowMat.opacity) * k;
 
-      tiltFrame(now, dt, view.spin);
+      tiltFrame(now, dt, view.yaw);
       renderer.render(scene, camera);
     };
 
