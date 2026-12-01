@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero ideas, TheSyrianDev</title>
+<meta name="description" content="Four alternative openings for Omar Barood's portfolio, to compare side by side.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e0d0b">
+<script>(function(){var t;try{t=localStorage.getItem("tsd-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t})();</script>
+<link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="heroes/heroes.css">
+</head>
+<body class="hx-body">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="top-in wrap">
+    <a class="who" href="./"><img class="on-dark" src="assets/pfp.png" alt="" width="32" height="32"><img class="on-light" src="assets/pfp-inverted.png" alt="" width="32" height="32">Omar Barood <span>TheSyrianDev</span></a>
+    <nav class="top-nav" aria-label="Site">
+      <a href="./">Home</a>
+      <a href="projects.html">Projects</a>
+      <a href="/LastSoft/">Last AI</a>
+    </nav>
+    <button class="theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 1. Stream: the headline is generated in front of you, at LastEngine's measured speed -->
+  <section class="hx hx-stream" id="stream" data-hero="stream" aria-label="Idea 1: Stream">
+    <div class="wrap hx-stream-in">
+      <p class="hx-run mono"><span class="hx-dot" aria-hidden="true"></span><span data-run>lastengine · Sage-A1.5 (35B MoE) · RTX 3050 Laptop, 4 GB</span></p>
+      <p class="hx-prompt mono"><span aria-hidden="true">&gt;</span> who are you?</p>
+      <h1 class="hx-out" data-out aria-label="I'm Omar. I build AI that runs on your machine.">I'm Omar. I build AI that runs on <span class="gold">your</span> machine.</h1>
+      <p class="hx-out-sub" data-out-sub>A 10th-grade student writing Last AI: a studio, an inference engine and a downloader. All Rust, all offline, no account.</p>
+      <dl class="hx-meter mono" aria-label="Measured speeds">
+        <div><dt>prefill</dt><dd><b data-pf>817</b> tok/s</dd></div>
+        <div><dt>decode</dt><dd><b data-dc>31.7</b> tok/s</dd></div>
+        <div><dt>llama.cpp, same run</dt><dd>336 / 27.4</dd></div>
+      </dl>
+      <div class="hero-links">
+        <a class="pill pill-gold" href="/LastSoft/">See Last AI</a>
+        <button class="pill" type="button" data-replay>Generate again</button>
+      </div>
+      <p class="hx-note">This plays the headline at the decode speed LastEngine measured on a 4 GB laptop GPU, 6 November 2026.</p>
+    </div>
+  </section>
+
+  <!-- 2. Swarm: the monogram as a few thousand particles in their own colours -->
+  <section class="hx hx-swarm" id="swarm" data-hero="swarm" aria-label="Idea 2: Swarm">
+    <canvas class="hx-canvas" data-swarm aria-hidden="true"></canvas>
+    <div class="wrap hx-swarm-in">
+      <div>
+        <h1 class="hx-h1">Built from <span class="gold">small parts</span>, all of it mine.</h1>
+        <p class="hero-sub">Four Rust projects that fit together as Last AI, and each one stands on its own. Move through the monogram; click to scatter it.</p>
+        <div class="hero-links">
+          <a class="pill pill-gold" href="projects.html">The projects</a>
+          <a class="pill" href="https://github.com/TheSyrianDev">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Experts: how a 35B mixture-of-experts model fits a 4 GB card -->
+  <section class="hx hx-experts" id="experts" data-hero="experts" aria-label="Idea 3: Experts">
+    <div class="wrap hx-experts-in">
+      <div class="hx-experts-copy">
+        <h1 class="hx-h1">35 billion parameters. <span class="gold">4&nbsp;GB</span> of&nbsp;VRAM.</h1>
+        <p class="hero-sub">LastEngine keeps the shared weights on the card and streams in only the experts each token needs, from system memory.</p>
+        <div class="hx-bars mono" aria-label="Prefill speed, 4096-token prompt">
+          <div class="hx-bar"><span>LastEngine</span><i style="--w: 1"></i><b>817 tok/s</b></div>
+          <div class="hx-bar hx-bar-them"><span>llama.cpp</span><i style="--w: 0.411"></i><b>336 tok/s</b></div>
+        </div>
+        <p class="hx-note">Prefill on a 4,096-token prompt, Sage-A1.5, RTX 3050 Laptop 4 GB, logged 6 November 2026.</p>
+        <div class="hero-links">
+          <a class="pill pill-gold" href="projects.html">About LastEngine</a>
+          <a class="pill" href="https://github.com/TheSyrianDev">GitHub</a>
+        </div>
+      </div>
+      <div class="hx-chip" aria-hidden="true">
+        <canvas class="hx-canvas-chip" data-experts></canvas>
+        <div class="hx-chip-legend mono"><span><i class="k-ram"></i>system memory</span><span><i class="k-vram"></i>on the GPU</span><span><i class="k-tok"></i>this token</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Type: the name in a variable font, its weight and width pulled by the pointer -->
+  <section class="hx hx-type" id="type" data-hero="type" aria-label="Idea 4: Type">
+    <div class="wrap hx-type-in">
+      <p class="hx-kicker">Omar Barood, TheSyrianDev</p>
+      <h1 class="hx-name" data-name aria-label="OMAR">OMAR</h1>
+      <p class="hx-type-sub">I build AI that runs on <span class="gold">your</span> machine. Rust, offline, no account.</p>
+    </div>
+    <div class="hx-ticker mono" aria-label="Numbers">
+      <div class="hx-ticker-track">
+        <span>74,594 lines of Rust in Last AI</span><span>20 crates</span><span>361 tests</span><span>817 tok/s prefill on a 4 GB laptop GPU</span><span>0 accounts</span><span>works offline</span><span>since October 2026</span>
+        <span aria-hidden="true">74,594 lines of Rust in Last AI</span><span aria-hidden="true">20 crates</span><span aria-hidden="true">361 tests</span><span aria-hidden="true">817 tok/s prefill on a 4 GB laptop GPU</span><span aria-hidden="true">0 accounts</span><span aria-hidden="true">works offline</span><span aria-hidden="true">since October 2026</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="hx-switch" aria-label="Hero ideas">
+  <a href="./" class="hx-tab">0 · Current</a>
+  <a href="#stream" class="hx-tab" data-tab="stream">1 · Stream</a>
+  <a href="#swarm" class="hx-tab" data-tab="swarm">2 · Swarm</a>
+  <a href="#experts" class="hx-tab" data-tab="experts">3 · Experts</a>
+  <a href="#type" class="hx-tab" data-tab="type">4 · Type</a>
+</nav>
+
+<script src="theme.js"></script>
+<script type="module" src="heroes/heroes.js"></script>
+</body>
+</html>
