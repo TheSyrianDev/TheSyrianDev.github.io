@@ -288,8 +288,8 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
   .flag { padding: var(--s-md); }
   .sect { padding-block: var(--s-2xl); }
   .flag-team { padding-top: var(--s-md); }
-  .heat-months { grid-template-columns: repeat(9, minmax(0, 1fr)); max-width: 19rem; }
-  .heat { grid-template-rows: repeat(7, minmax(0, 1fr)); grid-auto-columns: minmax(0, 1fr); width: 100%; max-width: 19rem; aspect-ratio: 9 / 7; }
+  .heat-months { grid-template-columns: repeat(9, minmax(0, 1fr)); max-width: 24rem; }
+  .heat { grid-template-rows: repeat(7, minmax(0, 1fr)); grid-auto-columns: minmax(0, 1fr); width: 100%; max-width: 24rem; aspect-ratio: 9 / 7; }
   .heat-months { grid-template-columns: repeat(9, minmax(0, 1fr)); }
 }
 
