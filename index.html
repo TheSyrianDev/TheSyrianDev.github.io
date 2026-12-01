@@ -6,6 +6,7 @@
 <title>Omar Barood, TheSyrianDev</title>
 <meta name="description" content="Omar Barood (TheSyrianDev): student and developer. Builds local-first AI software in Rust: Last AI, LastHarness, LastEngine and Model-Downloader.">
 <meta name="theme-color" content="#0e0d0b">
+<script>(function(){var t;try{t=localStorage.getItem("tsd-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t})();</script>
 <link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,13 +19,14 @@
 
 <header class="top">
   <div class="top-in wrap">
-    <a class="who" href="./"><img src="assets/pfp.png" alt="" width="32" height="32">Omar Barood <span>TheSyrianDev</span></a>
+    <a class="who" href="./"><img class="on-dark" src="assets/pfp.png" alt="" width="32" height="32"><img class="on-light" src="assets/pfp-inverted.png" alt="" width="32" height="32">Omar Barood <span>TheSyrianDev</span></a>
     <nav class="top-nav" aria-label="Site">
       <a class="wide" href="./#log">Log</a>
       <a href="projects.html">Projects</a>
       <a href="/LastSoft/">Last AI</a>
       <a href="https://github.com/TheSyrianDev">GitHub</a>
     </nav>
+    <button class="theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>
   </div>
 </header>
 
@@ -41,7 +43,7 @@
         </div>
       </div>
       <div class="mark rise" role="img" aria-label="The OMAR monogram.">
-        <span class="mark-art"><img src="assets/pfp.png" alt="" width="360" height="360"></span>
+        <span class="mark-art"><img class="on-dark" src="assets/pfp.png" alt="" width="360" height="360"><img class="on-light" src="assets/pfp-inverted.png" alt="" width="360" height="360"></span>
       </div>
     </section>
   </div>
@@ -113,7 +115,7 @@
           <li style="--i:51" class="d l1" title="30 Nov: 4 commits"></li>
         </ol>
         <div class="heat-months" aria-hidden="true"><span style="grid-column:1 / span 3">Oct</span><span style="grid-column:4 / span 6">Nov</span></div>
-        <div class="heat-key" aria-hidden="true">Less <i style="background:var(--bg-3)"></i><i style="background:#3b3020"></i><i style="background:#6b5426"></i><i style="background:#b38a3a"></i><i style="background:var(--gold-2)"></i> More</div>
+        <div class="heat-key" aria-hidden="true">Less <i class="k0"></i><i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i> More</div>
         <p class="heat-total">698 commits <span>on 27 days, 10 Oct to 30 Nov 2026</span></p>
       </div>
       <ol class="marks">
@@ -135,7 +137,7 @@
     </div>
     <article class="flag">
       <div class="flag-text">
-        <div class="flag-id"><img src="assets/lastai/lastai-mark.webp" alt="" width="56" height="56"><div><h3>Last AI</h3><span class="state"><b>alpha</b> 0.1.0-alpha.3</span></div></div>
+        <div class="flag-id"><img class="on-dark" src="assets/lastai/lastai-mark.webp" alt="" width="56" height="56"><img class="on-light" src="assets/lastai/lastai-mark-light.webp" alt="" width="56" height="56"><div><h3>Last AI</h3><span class="state"><b>alpha</b> 0.1.0-alpha.3</span></div></div>
         <p>An AI studio for one computer. It finds models that fit your hardware, runs them, and gives your goals to departments: a lead that plans and checks, and workers that each do one step.</p>
         <div class="nums">
           <div><b>20</b><span>Rust crates</span></div>
@@ -146,7 +148,7 @@
         <div class="links"><a href="/LastSoft/">Site</a><a href="/LastSoft/docs/lastai.html">Docs</a><a href="https://github.com/TheSyrianDev/LastAI">Source</a></div>
       </div>
       <figure class="flag-team">
-        <img src="assets/lastai/lastai-team.webp" alt="A lead ball handing step cards to four worker balls, each holding a tool." width="1200" height="562" loading="lazy">
+        <img class="on-dark" src="assets/lastai/lastai-team.webp" alt="A lead ball handing step cards to four worker balls, each holding a tool." width="1200" height="562" loading="lazy"><img class="on-light" src="assets/lastai/lastai-team-light.webp" alt="" width="1200" height="562" loading="lazy">
         <figcaption>A department: the lead plans and checks, each worker takes one step.</figcaption>
       </figure>
     </article>
@@ -195,7 +197,7 @@
 
   <section class="sect wrap" id="contact">
     <div class="contact">
-      <img class="sign" src="assets/pfp.png" alt="" width="360" height="360" loading="lazy">
+      <img class="sign on-dark" src="assets/pfp.png" alt="" width="360" height="360" loading="lazy"><img class="sign on-light" src="assets/pfp-inverted.png" alt="" width="360" height="360" loading="lazy">
       <h2>Say hello.</h2>
       <a class="mail" href="mailto:omarbarood64@gmail.com">omarbarood64@gmail.com</a>
       <p>Email is fastest. For a bug or an idea about a project, open an issue on its repository.</p>
@@ -211,6 +213,7 @@
     <a href="https://github.com/TheSyrianDev">GitHub</a>
   </nav>
 </footer>
+<script src="theme.js" defer></script>
 <script src="fx.js" defer></script>
 </body>
 </html>

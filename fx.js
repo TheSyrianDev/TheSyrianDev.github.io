@@ -55,6 +55,14 @@
     glow.scale.set(16, 16, 1);
     scene.add(glow);
 
+    // light theme: a deeper gold so the points read on paper
+    const tint = () => {
+      const light = document.documentElement.dataset.theme === "light";
+      scene.traverse((o) => { if (o.material) o.material.color.set(light ? "#a6720c" : "#e3b24f"); });
+    };
+    tint();
+    document.addEventListener("themechange", tint);
+
     let halfW = 20, halfH = 12;
     const ptr = { tx: 0, ty: 0, x: 0, y: 0 };
     const resize = () => {

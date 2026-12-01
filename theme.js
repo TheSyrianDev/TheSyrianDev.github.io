@@ -1,0 +1,24 @@
+/* Light and dark. The page starts in the saved choice, else the system's (set
+   by the inline script in <head> so there is no flash). The button flips it
+   and remembers; until then the page follows the system as it changes. */
+(() => {
+  const root = document.documentElement;
+  const btn = document.querySelector("[data-theme-toggle]");
+  const sys = matchMedia("(prefers-color-scheme: light)");
+  let saved = null;
+  try { saved = localStorage.getItem("tsd-theme"); } catch {}
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const apply = (t) => {
+    root.dataset.theme = t;
+    if (meta) meta.content = t === "light" ? "#f3eee3" : "#0e0d0b";
+    if (btn) btn.setAttribute("aria-label", t === "light" ? "Switch to dark theme" : "Switch to light theme");
+    document.dispatchEvent(new CustomEvent("themechange", { detail: t }));
+  };
+  apply(root.dataset.theme === "light" ? "light" : "dark");
+  sys.addEventListener("change", () => { if (!saved) apply(sys.matches ? "light" : "dark"); });
+  btn?.addEventListener("click", () => {
+    saved = root.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("tsd-theme", saved); } catch {}
+    apply(saved);
+  });
+})();
