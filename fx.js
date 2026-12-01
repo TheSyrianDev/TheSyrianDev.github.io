@@ -1,6 +1,7 @@
 /* Gold constellation behind the hero.
    The stars sit on a sphere around the camera. Moving the pointer turns the
    view toward it, and stars near the pointer drift away from it and brighten.
+   Every star trails a motion-blur streak while the view turns.
    Leave the pointer still for a few seconds and the view starts turning on its
    own from wherever it is, like a slow panorama, drifting up to the top, then
    down to the bottom, and back; move it again and the turn eases off there.
@@ -98,6 +99,17 @@
     const lineMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.16, depthWrite: false });
     scene.add(new THREE.LineSegments(lg, lineMat));
 
+    // Motion blur: every star trails a streak back along the way the view is
+    // turning, longer the faster it turns, fading from the star to nothing.
+    const sp3 = new Float32Array(COUNT * 6), sc4 = new Float32Array(COUNT * 8);
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute("position", new THREE.BufferAttribute(sp3, 3));
+    sg.setAttribute("color", new THREE.BufferAttribute(sc4, 4));
+    const streakMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const streaks = new THREE.LineSegments(sg, streakMat);
+    streaks.frustumCulled = false;
+    scene.add(streaks);
+
     const glowMat = new THREE.SpriteMaterial({ map: dot([[0, 0.55], [0.45, 0.14], [1, 0]]), transparent: true, opacity: 0, depthWrite: false });
     const glow = new THREE.Sprite(glowMat);
     glow.scale.set(14, 14, 1);
@@ -112,16 +124,57 @@
       haloMat.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
       haloMat.opacity = light ? 0.28 : 0.55;
       haloMat.needsUpdate = true;
+      streakMat.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+      streakMat.needsUpdate = true;
       lineMat.opacity = light ? 0.16 : 0.22;
     };
     tint();
     document.addEventListener("themechange", tint);
+
+    // Afterimage: each frame is drawn into a buffer, then kept as the brighter
+    // of itself and the last result faded a little. Fast turns leave smears;
+    // at rest the fade is total and the picture is just the frame.
+    const rt = () => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
+    const rtScene = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+    let accA = rt(), accB = rt();
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
+    const post = new THREE.Scene(); post.add(quad);
+    const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const vert = "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
+    const mixMat = new THREE.ShaderMaterial({
+      uniforms: { tCur: { value: null }, tPrev: { value: null }, damp: { value: 0 } },
+      vertexShader: vert, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
+      fragmentShader: "uniform sampler2D tCur, tPrev; uniform float damp; varying vec2 vUv;" +
+        "void main() { gl_FragColor = max(texture2D(tCur, vUv), texture2D(tPrev, vUv) * damp); }",
+    });
+    const copyMat = new THREE.ShaderMaterial({
+      uniforms: { t: { value: null } }, vertexShader: vert, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
+      fragmentShader: "uniform sampler2D t; varying vec2 vUv; void main() { gl_FragColor = texture2D(t, vUv); }",
+    });
+    const draw = (damp) => {
+      if (damp < 0.01) { renderer.setRenderTarget(null); renderer.render(scene, camera); fresh = true; return; }
+      if (fresh) { // starting a smear: forget whatever the buffers held
+        for (const t of [accA, accB]) { renderer.setRenderTarget(t); renderer.clear(); }
+        fresh = false;
+      }
+      renderer.setRenderTarget(rtScene); renderer.clear(); renderer.render(scene, camera);
+      quad.material = mixMat;
+      mixMat.uniforms.tCur.value = rtScene.texture; mixMat.uniforms.tPrev.value = accA.texture; mixMat.uniforms.damp.value = damp;
+      renderer.setRenderTarget(accB); renderer.render(post, flat);
+      quad.material = copyMat; copyMat.uniforms.t.value = accB.texture;
+      renderer.setRenderTarget(null); renderer.render(post, flat);
+      [accA, accB] = [accB, accA];
+    };
+    let fresh = true;
 
     let aspect = 1;
     const resize = () => {
       const w = stage.clientWidth, h = stage.clientHeight;
       if (!w || !h) return;
       renderer.setSize(w, h, false);
+      const db = renderer.getDrawingBufferSize(new THREE.Vector2());
+      for (const t of [rtScene, accA, accB]) t.setSize(db.x, db.y);
+      fresh = true;
       aspect = w / h;
       camera.aspect = aspect; camera.updateProjectionMatrix();
     };
@@ -132,14 +185,19 @@
     // View. yaw/pitch carry the panorama and never snap back; off* is the
     // pointer's pull, measured from where the pointer was when it woke the view.
     const PMAX = 0.45;       // how far up or down the panorama tilts
-    const RAMP_UP = 7;       // seconds from rest to top speed once the pointer stops
+    const RAMP_UP = 5;       // seconds from rest to top speed once the pointer stops
     const RAMP_DOWN = 1.2;   // seconds to come to rest once it moves
-    const TOP_YAW = 0.09;    // rad/s sideways at top speed
-    const TOP_PHASE = 0.16;  // rad/s through the up-and-down wave at top speed (one wave ~40 s)
+    const TOP_YAW = 0.42;    // rad/s sideways at top speed (a full turn ~15 s)
+    const TOP_PHASE = 0.45;  // rad/s through the up-and-down wave at top speed (one wave ~14 s)
+    const BLUR = 0.16;       // seconds of motion each streak shows
+    const TRAIL = 0.11;      // afterimage fade time at full speed, seconds
+    const FOV = 62, WARP = 16;   // the lens widens a little at speed
     const smooth = (x) => x * x * (3 - 2 * x);   // ease in and out
     const view = { yaw: 0, pitch: 0, offYaw: 0, offPitch: 0, ramp: 0, phase: 0, wasStill: true, ax: 0, ay: 0 };
     const push = new Float32Array(COUNT * 2);   // each star's eased drift away from the pointer, in screen units
-    const v = new THREE.Vector3(), euler = new THREE.Euler(0, 0, 0, "YXZ"), m = new THREE.Matrix4();
+    const v = new THREE.Vector3(), w = new THREE.Vector3(), euler = new THREE.Euler(0, 0, 0, "YXZ");
+    const qPrev = new THREE.Quaternion(), qd = new THREE.Quaternion(), qBlur = new THREE.Quaternion();
+    const omega = new THREE.Vector3();   // smoothed angular velocity of the view, rad/s
     let prev = 0;
 
     const frame = (now) => {
@@ -175,8 +233,23 @@
       view.offPitch += ((still ? 0 : (ptr.y - view.ay) * 0.25) - view.offPitch) * pull;
       const pitch = Math.max(-PMAX - 0.15, Math.min(PMAX + 0.15, view.pitch + view.offPitch));
       euler.set(pitch, view.yaw + view.offYaw, 0);
+      qPrev.copy(camera.quaternion);
       camera.quaternion.setFromEuler(euler);
+      const fov = FOV + WARP * sp;
+      if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
       camera.updateMatrixWorld();
+
+      // how fast the view turns, from this frame's change in orientation
+      if (dt > 0) {
+        qd.copy(qPrev).invert().premultiply(camera.quaternion);
+        if (qd.w < 0) { qd.x = -qd.x; qd.y = -qd.y; qd.z = -qd.z; qd.w = -qd.w; }
+        const ang = 2 * Math.acos(Math.min(1, qd.w)), sn = Math.sqrt(Math.max(1e-12, 1 - qd.w * qd.w));
+        w.set(qd.x / sn, qd.y / sn, qd.z / sn).multiplyScalar(ang > 1e-6 ? ang / dt : 0);
+        omega.lerp(w, 1 - Math.exp(-dt * 12));
+      }
+      const spin = omega.length();
+      if (spin > 1e-4) qBlur.setFromAxisAngle(w.copy(omega).divideScalar(spin), spin * BLUR);
+      else qBlur.identity();
 
       const t = now / 1000, reach = 0.32, active = !still;
       for (let i = 0; i < COUNT; i++) {
@@ -199,7 +272,19 @@
         pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z;
         const b = 0.55 + 0.3 * Math.sin(t * twinkle[i * 2 + 1] + twinkle[i * 2]) + lit * 0.9;
         col[i * 3] = gold.r * b; col[i * 3 + 1] = gold.g * b; col[i * 3 + 2] = gold.b * b;
+
+        // streak: from the star back to where it sat a moment ago on screen
+        const o = i * 6, c = i * 8;
+        sp3[o] = v.x; sp3[o + 1] = v.y; sp3[o + 2] = v.z;
+        w.copy(v).applyQuaternion(qBlur);
+        sp3[o + 3] = w.x; sp3[o + 4] = w.y; sp3[o + 5] = w.z;
+        const a = Math.min(0.8, spin * 1.3) * Math.min(1.4, b);
+        sc4[c] = gold.r; sc4[c + 1] = gold.g; sc4[c + 2] = gold.b; sc4[c + 3] = a;
+        sc4[c + 4] = gold.r; sc4[c + 5] = gold.g; sc4[c + 6] = gold.b; sc4[c + 7] = 0;
       }
+      sg.attributes.position.needsUpdate = true;
+      sg.attributes.color.needsUpdate = true;
+      streaks.visible = spin > 0.02;
       geo.attributes.position.needsUpdate = true;
       geo.attributes.color.needsUpdate = true;
       for (let p = 0; p < pairs.length; p++) {
@@ -214,7 +299,9 @@
       glowMat.opacity += ((still ? 0 : 0.22) - glowMat.opacity) * k;
 
       tiltFrame(now, dt, view.yaw);
-      renderer.render(scene, camera);
+      // longer smears the faster the view turns; none at rest
+      const tau = (document.documentElement.dataset.theme === "light" ? 0.6 : 1) * TRAIL * Math.min(1, Math.max(0, (spin - 0.03) / 0.35));
+      draw(tau > 0.004 ? Math.exp(-Math.max(dt, 1 / 120) / tau) : 0);
     };
 
     let raf = 0, inView = true;
