@@ -121,7 +121,7 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
 
 /* The monogram: white outline on dark; on hover, focus or press it flips to its ink version on a warm paper disc. The gold O is the same in both. */
 .mark { width: clamp(10rem, 6rem + 16vw, 22rem); aspect-ratio: 1; position: relative; }
-.mark-art { position: absolute; inset: 0; display: block; border-radius: 50%; filter: drop-shadow(0 0 5px rgba(227, 178, 79, 0.22)) drop-shadow(0 0 22px rgba(227, 178, 79, 0.2)) drop-shadow(0 0 56px rgba(227, 178, 79, 0.14)); transition: filter 400ms var(--ease); }
+.mark-art { position: absolute; inset: 0; display: block; border-radius: 50%; filter: drop-shadow(0 0 5px rgba(227, 178, 79, 0.22)) drop-shadow(0 0 22px rgba(227, 178, 79, 0.2)) drop-shadow(0 0 56px rgba(227, 178, 79, 0.14)); transition: filter 400ms var(--ease); will-change: transform; }
 .mark-art img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 320ms var(--ease); }
 
 .pill {
