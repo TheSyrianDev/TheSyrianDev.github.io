@@ -561,3 +561,9 @@ main#main { padding-top: calc(3.75rem + 1px); }
 /* the log rises over the last stretch of the pinned hero, so there is no empty screen between them */
 :root.story-on #log[data-story] { margin-top: -75vh; position: relative; z-index: 5; }
 @media (min-width: 861px) and (min-height: 600px) { :root.story-on #log .pin { align-content: start; padding-top: 8rem; } }
+
+/* seamless flow: ordinary-length sections; blocks ease in once as they enter. No pinning, no scroll runway. */
+:root.flow-on [data-rv] { opacity: 0; translate: 0 1.5rem; transition: opacity 800ms var(--ease), translate 800ms var(--ease); }
+:root.flow-on [data-rv].in { opacity: 1; translate: 0 0; }
+:root.flow-on .proj[data-rv], :root.flow-on .tool[data-rv] { transition-delay: 40ms; }
+@media (prefers-reduced-motion: reduce) { :root.flow-on [data-rv] { opacity: 1; translate: 0 0; transition: none; } }
