@@ -30,6 +30,9 @@
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   addEventListener("scroll", queue, { passive: true });
   addEventListener("resize", queue);
+  addEventListener("pageshow", queue);
+  addEventListener("load", queue);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
   update();
 
   const io = new IntersectionObserver((es) => {
