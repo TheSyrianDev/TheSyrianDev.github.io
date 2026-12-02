@@ -12,6 +12,7 @@
   const root = document.documentElement;
   const motion = root.classList.contains("flow-on");
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
   const el = (tag, cls, html = "") => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 
   /* reveals */
@@ -34,6 +35,7 @@
   lab.append(...labs);
   document.body.append(rail, lab);
 
+  const foot = document.querySelector("footer");
   let tops = [];
   const measure = () => {
     const max = Math.max(1, root.scrollHeight - innerHeight);
@@ -69,6 +71,8 @@
     fill.style.transform = `scaleY(${sp.toFixed(4)})`;
     let a = 0;
     for (let i = 0; i < tops.length; i++) if (tops[i] - sy <= vh * 0.45) a = i;
+    const ft = foot ? foot.getBoundingClientRect().top : Infinity;
+    lab.style.setProperty("--near", clamp((vh - ft + 40) / 120).toFixed(3));
     if (a !== cur) {
       cur = a;
       labs.forEach((l, i) => l.classList.toggle("on", i === a));
@@ -90,6 +94,10 @@
       const k = 1 + (to.width / slotW - 1) * e;
       fly.style.transform = `translate3d(${(from.left + (to.left - from.left) * e).toFixed(2)}px, ${(from.top + (to.top - from.top) * e).toFixed(2)}px, 0) scale(${k.toFixed(4)})`;
       fly.style.setProperty("--e", e.toFixed(3));
+      root.style.setProperty("--fe", e.toFixed(3));
+      // the top-bar name steps aside while the monogram crosses it, then returns
+      const nm = 1 - smooth(0.45, 0.6, e) * (1 - smooth(0.975, 1, e));
+      root.style.setProperty("--nm", nm.toFixed(3));
     }
   };
   const tick = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
