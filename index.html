@@ -19,7 +19,7 @@
 
 <header class="top">
   <div class="top-in wrap">
-    <a class="who" href="./"><img class="on-dark" src="assets/pfp.png" alt="" width="32" height="32"><img class="on-light" src="assets/pfp-inverted.png" alt="" width="32" height="32">Omar Barood <span>TheSyrianDev</span></a>
+    <a class="who" href="./"><img class="on-dark" src="assets/pfp.png" alt="" width="32" height="32"><img class="on-light" src="assets/pfp-inverted.png" alt="" width="32" height="32"><b class="who-name">Omar Barood</b> <span>TheSyrianDev</span></a>
     <nav class="top-nav" aria-label="Site">
       <a class="wide" href="./#log">Log</a>
       <a href="projects.html">Projects</a>
@@ -33,6 +33,7 @@
 <main id="main">
   <div class="stage">
     <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="hud" aria-hidden="true"><span class="hud-tag">sky / live</span><span data-hud>az 000.0°  alt +00.0°</span></div>
     <section class="hero wrap">
       <div>
         <h1 class="rise">I build AI that runs on <span class="gold">your</span> machine.</h1>
@@ -43,7 +44,7 @@
         </div>
       </div>
       <div class="mark rise" role="img" aria-label="The OMAR monogram.">
-        <span class="mark-art"><img class="on-dark" src="assets/pfp.png" alt="" width="360" height="360"><img class="on-light" src="assets/pfp-inverted.png" alt="" width="360" height="360"></span>
+        <span class="mark-art" data-ascii="mark" data-cols="120"><img class="on-dark" src="assets/pfp.png" alt="" width="360" height="360"><img class="on-light" src="assets/pfp-inverted.png" alt="" width="360" height="360"></span>
       </div>
     </section>
   </div>
@@ -54,7 +55,7 @@
       <p>Every square is a day across the four projects and their sites, counted from git. Brighter means more commits.</p>
     </div>
     <div class="log">
-      <div class="heat-wrap">
+      <div class="heat-wrap" data-corners>
         <ol class="heat" aria-label="Commits per day from 10 October to 30 November 2026">
           <li class="d pre" aria-hidden="true"></li>
           <li class="d pre" aria-hidden="true"></li>
@@ -135,7 +136,7 @@
       <h2>What I'm building.</h2>
       <p>One app, and three tools it needed that also work on their own.</p>
     </div>
-    <article class="flag">
+    <article class="flag" data-corners>
       <div class="flag-text">
         <div class="flag-id"><img class="on-dark" src="assets/lastai/lastai-mark.webp" alt="" width="56" height="56"><img class="on-light" src="assets/lastai/lastai-mark-light.webp" alt="" width="56" height="56"><div><h3>Last AI</h3><span class="state"><b>alpha</b> 0.1.0-alpha.3</span></div></div>
         <p>An AI studio for one computer. It finds models that fit your hardware, runs them, and gives your goals to departments: a lead that plans and checks, and workers that each do one step.</p>
@@ -153,17 +154,17 @@
       </figure>
     </article>
     <div class="tools">
-      <article class="tool">
+      <article class="tool" data-corners>
         <div class="tool-head"><h3><a href="projects.html#lastengine">LastEngine</a></h3><span class="state"><b>v0.1.0</b> · in development</span></div>
         <p>An inference engine in Rust and CUDA for mixture-of-experts models on small GPUs.</p>
         <p class="stat"><b>817</b> vs 336 tok/s prefill against llama.cpp, RTX 3050 4 GB</p>
       </article>
-      <article class="tool">
+      <article class="tool" data-corners>
         <div class="tool-head"><h3><a href="projects.html#lastharness">LastHarness</a></h3><span class="state"><b>alpha</b></span></div>
         <p>The agent harness on its own: departments of workers, against any OpenAI-compatible server.</p>
         <p class="stat"><b>18</b> crates, terminal and desktop app</p>
       </article>
-      <article class="tool">
+      <article class="tool" data-corners>
         <div class="tool-head"><h3><a href="projects.html#model-downloader">Model-Downloader</a></h3><span class="state"><b>beta</b> · 0.4.0-rc.1</span></div>
         <p>Resumable, verified downloads from Hugging Face and ModelScope. Never switches source behind your back.</p>
         <p class="stat"><b>sha256</b> checked, <code>mdl</code></p>
@@ -196,15 +197,18 @@
   </section>
 
   <section class="sect wrap" id="contact">
+    <div class="contact-grid">
     <div class="contact">
-      <img class="sign on-dark" src="assets/pfp.png" alt="" width="360" height="360" loading="lazy"><img class="sign on-light" src="assets/pfp-inverted.png" alt="" width="360" height="360" loading="lazy">
       <h2>Say hello.</h2>
       <a class="mail" href="mailto:omarbarood64@gmail.com">omarbarood64@gmail.com</a>
       <p>Email is fastest. For a bug or an idea about a project, open an issue on its repository.</p>
     </div>
+    <div class="planet" data-ascii="planet" data-cols="58" aria-hidden="true"></div>
+    </div>
   </section>
 </main>
 
+<div class="sky" data-ascii="sky" aria-hidden="true"></div>
 <footer class="foot wrap">
   <span>Omar Barood, 2026</span>
   <nav aria-label="Footer">
@@ -215,5 +219,6 @@
 </footer>
 <script src="theme.js" defer></script>
 <script src="fx.js" defer></script>
+<script src="ascii.js" defer></script>
 </body>
 </html>

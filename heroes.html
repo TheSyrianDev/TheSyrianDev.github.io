@@ -20,7 +20,7 @@
 
 <header class="top">
   <div class="top-in wrap">
-    <a class="who" href="./"><img class="on-dark" src="assets/pfp.png" alt="" width="32" height="32"><img class="on-light" src="assets/pfp-inverted.png" alt="" width="32" height="32">Omar Barood <span>TheSyrianDev</span></a>
+    <a class="who" href="./"><img class="on-dark" src="assets/pfp.png" alt="" width="32" height="32"><img class="on-light" src="assets/pfp-inverted.png" alt="" width="32" height="32"><b class="who-name">Omar Barood</b> <span>TheSyrianDev</span></a>
     <nav class="top-nav" aria-label="Site">
       <a href="./">Home</a>
       <a href="projects.html">Projects</a>
@@ -32,28 +32,9 @@
 
 <main id="main">
 
-  <!-- 1. Stream: the headline is generated in front of you, at LastEngine's measured speed -->
-  <section class="hx hx-stream" id="stream" data-hero="stream" aria-label="Idea 1: Stream">
-    <div class="wrap hx-stream-in">
-      <p class="hx-run mono"><span class="hx-dot" aria-hidden="true"></span><span data-run>lastengine · Sage-A1.5 (35B MoE) · RTX 3050 Laptop, 4 GB</span></p>
-      <p class="hx-prompt mono"><span aria-hidden="true">&gt;</span> who are you?</p>
-      <h1 class="hx-out" data-out aria-label="I'm Omar. I build AI that runs on your machine.">I'm Omar. I build AI that runs on <span class="gold">your</span> machine.</h1>
-      <p class="hx-out-sub" data-out-sub>A 10th-grade student writing Last AI: a studio, an inference engine and a downloader. All Rust, all offline, no account.</p>
-      <dl class="hx-meter mono" aria-label="Measured speeds">
-        <div><dt>prefill</dt><dd><b data-pf>817</b> tok/s</dd></div>
-        <div><dt>decode</dt><dd><b data-dc>31.7</b> tok/s</dd></div>
-        <div><dt>llama.cpp, same run</dt><dd>336 / 27.4</dd></div>
-      </dl>
-      <div class="hero-links">
-        <a class="pill pill-gold" href="/LastSoft/">See Last AI</a>
-        <button class="pill" type="button" data-replay>Generate again</button>
-      </div>
-      <p class="hx-note">This plays the headline at the decode speed LastEngine measured on a 4 GB laptop GPU, 6 November 2026.</p>
-    </div>
-  </section>
 
   <!-- 2. Swarm: the monogram as a few thousand particles in their own colours -->
-  <section class="hx hx-swarm" id="swarm" data-hero="swarm" aria-label="Idea 2: Swarm">
+  <section class="hx hx-swarm" id="swarm" data-hero="swarm" aria-label="Idea 1: Swarm">
     <canvas class="hx-canvas" data-swarm aria-hidden="true"></canvas>
     <div class="wrap hx-swarm-in">
       <div>
@@ -68,7 +49,7 @@
   </section>
 
   <!-- 3. Experts: how a 35B mixture-of-experts model fits a 4 GB card -->
-  <section class="hx hx-experts" id="experts" data-hero="experts" aria-label="Idea 3: Experts">
+  <section class="hx hx-experts" id="experts" data-hero="experts" aria-label="Idea 2: Experts">
     <div class="wrap hx-experts-in">
       <div class="hx-experts-copy">
         <h1 class="hx-h1">35 billion parameters. <span class="gold">4&nbsp;GB</span> of&nbsp;VRAM.</h1>
@@ -90,29 +71,13 @@
     </div>
   </section>
 
-  <!-- 4. Type: the name in a variable font, its weight and width pulled by the pointer -->
-  <section class="hx hx-type" id="type" data-hero="type" aria-label="Idea 4: Type">
-    <div class="wrap hx-type-in">
-      <p class="hx-kicker">Omar Barood, TheSyrianDev</p>
-      <h1 class="hx-name" data-name aria-label="OMAR">OMAR</h1>
-      <p class="hx-type-sub">I build AI that runs on <span class="gold">your</span> machine. Rust, offline, no account.</p>
-    </div>
-    <div class="hx-ticker mono" aria-label="Numbers">
-      <div class="hx-ticker-track">
-        <span>74,594 lines of Rust in Last AI</span><span>20 crates</span><span>361 tests</span><span>817 tok/s prefill on a 4 GB laptop GPU</span><span>0 accounts</span><span>works offline</span><span>since October 2026</span>
-        <span aria-hidden="true">74,594 lines of Rust in Last AI</span><span aria-hidden="true">20 crates</span><span aria-hidden="true">361 tests</span><span aria-hidden="true">817 tok/s prefill on a 4 GB laptop GPU</span><span aria-hidden="true">0 accounts</span><span aria-hidden="true">works offline</span><span aria-hidden="true">since October 2026</span>
-      </div>
-    </div>
-  </section>
 
 </main>
 
 <nav class="hx-switch" aria-label="Hero ideas">
   <a href="./" class="hx-tab">0 · Current</a>
-  <a href="#stream" class="hx-tab" data-tab="stream">1 · Stream</a>
-  <a href="#swarm" class="hx-tab" data-tab="swarm">2 · Swarm</a>
-  <a href="#experts" class="hx-tab" data-tab="experts">3 · Experts</a>
-  <a href="#type" class="hx-tab" data-tab="type">4 · Type</a>
+  <a href="#swarm" class="hx-tab" data-tab="swarm">1 · Swarm</a>
+  <a href="#experts" class="hx-tab" data-tab="experts">2 · Experts</a>
 </nav>
 
 <script src="theme.js"></script>

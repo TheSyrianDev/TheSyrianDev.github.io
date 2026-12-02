@@ -40,65 +40,10 @@ const runWhileVisible = (el, frame, onShow) => {
   addEventListener("keydown", (e) => {
     if (e.target.closest("input, textarea") || e.altKey || e.ctrlKey || e.metaKey) return;
     const n = Number(e.key);
-    if (n >= 1 && n <= 4) document.querySelectorAll("[data-hero]")[n - 1]?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    if (n >= 1 && n <= 2) document.querySelectorAll("[data-hero]")[n - 1]?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
   });
 }
 
-/* ---------- 1. stream: the headline is decoded at LastEngine's measured speed ---------- */
-{
-  const sec = document.querySelector('[data-hero="stream"]');
-  const out = sec.querySelector("[data-out]"), sub = sec.querySelector("[data-out-sub]");
-  const dc = sec.querySelector("[data-dc]");
-  const DECODE = 31.7;   // tok/s, logged 2026-11-06 on an RTX 3050 Laptop 4 GB
-  const parts = [["I'm Omar. I build AI that runs on "], ["your", "gold"], [" machine."]];
-  const subText = sub.textContent;
-  // Rough sub-word pieces, close to how a tokenizer splits English.
-  const pieces = (text) => text.match(/\s?[A-Za-z']{1,5}|\s?[^\sA-Za-z']|\s+/g) || [];
-  let job = 0;
-
-  const play = async () => {
-    const id = ++job;
-    await document.fonts.ready;
-    // hold the finished size, so the page does not grow while the text streams in
-    out.style.minHeight = sub.style.minHeight = "";
-    out.innerHTML = 'I\'m Omar. I build AI that runs on <span class="gold">your</span> machine.'; sub.textContent = subText;
-    out.style.minHeight = out.offsetHeight + "px"; sub.style.minHeight = sub.offsetHeight + "px";
-    out.textContent = ""; sub.textContent = "";
-    if (reduce) {
-      parts.forEach(([t, cls]) => { const s = document.createElement("span"); if (cls) s.className = cls; s.textContent = t; out.append(s); });
-      sub.textContent = subText; return;
-    }
-    sec.classList.add("is-running");
-    const caret = document.createElement("span"); caret.className = "caret"; caret.setAttribute("aria-hidden", "true");
-    out.append(caret);
-    await new Promise((r) => setTimeout(r, 450));   // reading the prompt
-    // one span per part, so "your" stays gold; tokens append into their part
-    const queue = [];
-    parts.forEach(([t, cls]) => {
-      const box = document.createElement("span"); if (cls) box.className = cls;
-      out.insertBefore(box, caret);
-      pieces(t).forEach((p) => queue.push([box, p]));
-    });
-    pieces(subText).forEach((p) => queue.push([sub, p]));
-    const t0 = performance.now();
-    for (let i = 0; i < queue.length; i++) {
-      if (id !== job) return;
-      const wait = t0 + (i * 1000) / DECODE - performance.now();
-      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-      const [box, text] = queue[i];
-      if (box === sub && caret.parentNode !== sub) sub.append(caret);
-      const s = document.createElement("span"); s.className = "tok hot"; s.textContent = text;
-      if (box === sub) sub.insertBefore(s, caret); else box.append(s);
-      requestAnimationFrame(() => requestAnimationFrame(() => s.classList.remove("hot")));
-      if (i > 3) dc.textContent = ((i * 1000) / (performance.now() - t0)).toFixed(1);
-    }
-    dc.textContent = DECODE.toFixed(1);
-    setTimeout(() => { if (id === job) { caret.remove(); sec.classList.remove("is-running"); } }, 1600);
-  };
-  let played = false;
-  runWhileVisible(sec, () => {}, () => { if (!played) { played = true; play(); } });
-  sec.querySelector("[data-replay]").addEventListener("click", play);
-}
 
 /* ---------- 2. swarm: the monogram as particles in their own colours ---------- */
 {
@@ -316,34 +261,3 @@ const runWhileVisible = (el, frame, onShow) => {
   runWhileVisible(sec, frame, () => sec.classList.add("is-in"));
 }
 
-/* ---------- 4. type: weight and width follow the pointer; at rest a sine wave runs through ---------- */
-{
-  const sec = document.querySelector('[data-hero="type"]');
-  const name = sec.querySelector("[data-name]");
-  const chars = [...name.textContent].map((c) => { const s = document.createElement("span"); s.className = "ch"; s.textContent = c; s.setAttribute("aria-hidden", "true"); return s; });
-  name.textContent = ""; name.append(...chars);
-  const cur = chars.map(() => ({ wg: 700, wd: 100, g: 0 }));
-  const ptr = { x: -1e4, y: 0, last: -1e9 };
-  addEventListener("pointermove", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.last = performance.now(); }, { passive: true });
-  let clock = 0, ramp = 0;
-  const frame = (t, dt) => {
-    const idle = t - ptr.last > 2000;
-    ramp = clamp(ramp + (idle ? dt / 2.5 : -dt / 0.5), 0, 1);
-    const sp = ramp * ramp * (3 - 2 * ramp);
-    clock += dt * (0.4 + 1.8 * sp);
-    const boxes = chars.map((c) => c.getBoundingClientRect());
-    chars.forEach((c, i) => {
-      const b = boxes[i], mx = b.left + b.width / 2, my = b.top + b.height / 2;
-      const near = Math.exp(-(((ptr.x - mx) / (b.width * 1.1)) ** 2) - (((ptr.y - my) / (b.height * 1.6)) ** 2));
-      const wave = (Math.sin(clock * 2.2 - i * 1.1) + 1) / 2;
-      const v = idle ? wave * sp + near * (1 - sp) : near;
-      const k = 1 - Math.exp(-dt * 9);
-      const tg = { wg: 200 + 600 * v, wd: 75 + 25 * v, g: 85 * v };
-      for (const key in tg) cur[i][key] += (tg[key] - cur[i][key]) * k;
-      c.style.setProperty("--wg", cur[i].wg.toFixed(0));
-      c.style.setProperty("--wd", cur[i].wd.toFixed(1));
-      c.style.setProperty("--g", cur[i].g.toFixed(0) + "%");
-    });
-  };
-  if (!reduce) runWhileVisible(sec, frame);
-}
