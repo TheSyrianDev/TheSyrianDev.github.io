@@ -513,13 +513,13 @@ main#main { padding-top: calc(3.75rem + 1px); }
   --hp: var(--p);
 }
 :root.story-on .stage {
-  --lift: clamp(0, calc(1.3 - var(--p) * 1.9), 1);
+  --lift: clamp(0, calc(1.2 - var(--p) * 2), 1);
 }
 :root.story-on .stage .hero > div:first-child { opacity: var(--lift); translate: 0 calc(var(--p) * -16vh); }
-:root.story-on .stage .mark { opacity: clamp(0, calc(1.35 - var(--p) * 1.7), 1); translate: 0 calc(var(--p) * -6vh); }
+:root.story-on .stage .mark { opacity: clamp(0, calc(1.2 - var(--p) * 2.1), 1); translate: 0 calc(var(--p) * -6vh); }
 :root.story-on .stage #fx { scale: calc(1 + var(--p) * 0.22); }
 :root.story-on .stage .hud { opacity: clamp(0, calc(1 - var(--p) * 2.5), 1); }
-:root.story-on .stage .pin::after { opacity: clamp(0, calc((var(--p) - 0.45) * 2), 1); }
+:root.story-on .stage .pin::after { opacity: clamp(0, calc((var(--p) - 0.55) * 2.2), 1); }
 
 /* the log: squares fill day by day, the timeline lights as the heat reaches its date */
 :root.story-on #log .heat .d:not(.pre) {
@@ -559,5 +559,5 @@ main#main { padding-top: calc(3.75rem + 1px); }
   }
 }
 /* the log rises over the last stretch of the pinned hero, so there is no empty screen between them */
-:root.story-on #log[data-story] { margin-top: -75vh; z-index: 1; }
+:root.story-on #log[data-story] { margin-top: -75vh; position: relative; z-index: 5; }
 @media (min-width: 861px) and (min-height: 600px) { :root.story-on #log .pin { align-content: start; padding-top: 8rem; } }
