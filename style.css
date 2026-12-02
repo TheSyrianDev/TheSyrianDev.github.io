@@ -484,3 +484,11 @@ body {
 :root[data-theme="light"] .hero-sub, :root[data-theme="light"] .hud { color: var(--ink); text-shadow: 0 0 12px rgba(255, 255, 255, 0.85); }
 .foot .credit { color: var(--ink-3); font-size: var(--text-xs, 0.75rem); }
 .foot .credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+/* top bar: clear over the hero, frosted glass once the page scrolls.
+   It overlaps the first section by its own height, so the hero shows behind it. */
+.top { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: transparent; margin-bottom: calc(-3.75rem - 1px); transition: background-color 250ms ease, border-color 250ms ease, backdrop-filter 250ms ease; }
+main#main { padding-top: calc(3.75rem + 1px); }
+.stage { margin-top: calc(-3.75rem - 1px); padding-top: calc(3.75rem + 1px); }
+:root[data-scrolled] .top { background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); border-bottom-color: var(--rule); }
+:root[data-theme="light"]:not([data-scrolled]) .top-nav a, :root[data-theme="light"]:not([data-scrolled]) .who { color: var(--ink); text-shadow: 0 0 10px rgba(255, 255, 255, 0.9), 0 0 2px rgba(255, 255, 255, 0.8); }
+:root[data-theme="light"]:not([data-scrolled]) .who span { color: var(--ink-2); }
