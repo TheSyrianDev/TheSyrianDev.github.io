@@ -53,7 +53,10 @@
     return p;
   };
 
-  /* ---------- the monogram ---------- */
+  /* ---------- the monogram ----------
+     The picture itself stays on show. Where the pointer passes, the picture
+     gives way to characters in the same colours, and they settle back into the
+     picture behind it. Now and then a diagonal band does the same on its own. */
   const mark = (host) => {
     const src = host.dataset.src || "assets/pfp.png";
     const COLS = Math.max(44, Math.min(+host.dataset.cols || 120, Math.round(host.getBoundingClientRect().width / 3.2))), ROWS = Math.round(COLS / 1.8);
@@ -64,6 +67,9 @@
     const ptr = pointerIn(canvas);
     let cells = null;
 
+    const pics = { dark: new Image(), light: new Image() };
+    pics.dark.src = src;
+    pics.light.src = host.dataset.srcLight || "assets/pfp-inverted.png";
     const img = new Image();
     img.onload = () => {
       const S = 6, w = COLS * S, h = Math.round(ROWS * S * 1.8), SY = S * 1.8;
@@ -127,34 +133,43 @@
       return grey ? "28,25,20" : `${(r * 0.62) | 0},${(g * 0.48) | 0},${(b * 0.2) | 0}`;
     };
 
-    let sweep = -1, nextSweep = 1500;
+    let sweep = -1, nextSweep = 2500;
     const start = () => whileVisible(canvas, (t, dt) => {
       fit(canvas);
       const W = canvas.width, H = canvas.height, cw = W / COLS, ch = H / ROWS;
-      const light = isLight();
+      const light = isLight(), pic = light ? pics.light : pics.dark;
+      ctx.globalCompositeOperation = "source-over";
       ctx.clearRect(0, 0, W, H);
-      ctx.font = `600 ${(ch * 0.92).toFixed(1)}px ${mono()}`;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      if (t > nextSweep) { sweep = 0; nextSweep = t + 6500 + Math.random() * 3000; }
-      if (sweep >= 0) { sweep += dt * 0.9; if (sweep > 1.6) sweep = -1; }
-      const px = ptr.x * COLS, py = ptr.y * ROWS, R = COLS * 0.11;
+      if (pic.complete && pic.naturalWidth) ctx.drawImage(pic, 0, 0, W, H);
+      if (t > nextSweep) { sweep = 0; nextSweep = t + 9000 + Math.random() * 5000; }
+      if (sweep >= 0) { sweep += dt * 0.7; if (sweep > 1.6) sweep = -1; }
+      const px = ptr.x * COLS, py = ptr.y * ROWS, R = COLS * 0.14;
+      const hot = [];
       for (const c of cells) {
-        // the scan line: a diagonal band crossing from top left to bottom right
         const diag = (c.x / COLS + c.y / ROWS) / 2;
-        const band = sweep >= 0 ? Math.max(0, 1 - Math.abs(diag - (sweep - 0.3)) / 0.06) : 0;
-        const near = ptr.on ? Math.max(0, 1 - Math.hypot(c.x - px, (c.y - py) * 1.8) / R) : 0;
-        c.hot = Math.max(c.hot - dt * 1.6, near, band * 0.8);
-        let glyph = c.ch, a = c.kind ? 0.95 : light ? 0.32 : 0.26;
-        if (c.hot > 0.05) {
-          if (Math.random() < c.hot * 0.6) c.tmp = c.kind || near > 0.2 ? pick(NOISE) : Math.random() < 0.5 ? "0" : "1";
-          glyph = c.tmp || glyph;
-          a = Math.min(1, a + c.hot * 0.7);
-        } else c.tmp = null;
-        // a slow shimmer: strokes step one glyph up or down the ramp now and then
-        if (c.kind && !reduce && Math.random() < dt * 0.25) c.ch = RAMP[Math.max(6, Math.min(9, c.lv + (Math.random() < 0.5 ? -1 : 1)))];
-        const col = band > 0.2 && !light ? "255,241,207" : colour(c.rgb, light);
-        ctx.fillStyle = `rgba(${col},${a.toFixed(2)})`;
-        ctx.fillText(glyph, (c.x + 0.5) * cw, (c.y + 0.5) * ch);
+        const band = sweep >= 0 ? Math.max(0, 1 - Math.abs(diag - (sweep - 0.3)) / 0.05) : 0;
+        const near = ptr.on ? Math.min(1, Math.max(0, 1 - Math.hypot(c.x - px, (c.y - py) * 1.8) / R) * 1.6) : 0;
+        c.hot = Math.max(c.hot - dt * 0.9, near, band);
+        if (c.hot > 0.02) hot.push(c);
+        else c.tmp = null;
+      }
+      if (!hot.length) return;
+      // cut the picture away under the hot cells
+      ctx.globalCompositeOperation = "destination-out";
+      for (const c of hot) {
+        ctx.fillStyle = `rgba(0,0,0,${Math.min(1, c.hot * 1.4).toFixed(2)})`;
+        ctx.fillRect(c.x * cw, c.y * ch, cw + 0.5, ch + 0.5);
+      }
+      // and draw the characters in its place
+      ctx.globalCompositeOperation = "source-over";
+      ctx.font = `600 ${(ch * 0.95).toFixed(1)}px ${mono()}`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (const c of hot) {
+        if (c.hot > 0.5 && Math.random() < dt * 8) c.tmp = c.kind ? pick(NOISE) : Math.random() < 0.5 ? "0" : "1";
+        if (c.hot <= 0.5) c.tmp = null;
+        const a = Math.min(1, c.hot * 1.4) * (c.kind ? 1 : light ? 0.45 : 0.4);
+        ctx.fillStyle = `rgba(${colour(c.rgb, light)},${a.toFixed(2)})`;
+        ctx.fillText(c.tmp || c.ch, (c.x + 0.5) * cw, (c.y + 0.5) * ch);
       }
     });
   };

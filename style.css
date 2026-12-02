@@ -440,8 +440,7 @@ body {
 /* ---------- ASCII pieces (ascii.js) ---------- */
 .ascii-canvas { display: block; width: 100%; height: 100%; }
 .mark-art[data-ascii] .ascii-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
-.mark-art[data-live] img, .mark-art[data-live]::before { opacity: 0; }
-.mark-art[data-live]::after { opacity: 0.35; filter: blur(34px) brightness(1.4); }
+.mark-art[data-live] img { opacity: 0; }
 
 .hud {
   position: absolute; z-index: 1; left: max(var(--s-lg), calc((100% - var(--page)) / 2)); bottom: var(--s-lg);
