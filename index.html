@@ -6,7 +6,7 @@
 <title>Omar Barood, TheSyrianDev</title>
 <meta name="description" content="Omar Barood (TheSyrianDev): student and developer. Builds local-first AI software in Rust: Last AI, LastHarness, LastEngine and Model-Downloader.">
 <meta name="theme-color" content="#0e0d0b">
-<script>(function(){var t;try{t=localStorage.getItem("tsd-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t})();</script>
+<script>(function(){var t;try{t=localStorage.getItem("tsd-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;var c=document.documentElement.classList;if(!matchMedia("(prefers-reduced-motion: reduce)").matches){c.add("story-on");if(!(window.CSS&&CSS.supports&&CSS.supports("animation-timeline: view()"))||/story=js/.test(location.search))c.add("js-story")}})();</script>
 <link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +31,8 @@
 </header>
 
 <main id="main">
-  <div class="stage">
+  <div class="stage" data-story="hero">
+   <div class="pin">
     <canvas id="fx" aria-hidden="true"></canvas>
     <div class="hud" aria-hidden="true"><span class="hud-tag">sky / live</span><span data-hud>az 000.0°  alt +00.0°</span></div>
     <section class="hero wrap">
@@ -47,10 +48,12 @@
         <span class="mark-art" data-ascii="mark" data-cols="120"><img class="on-dark" src="assets/pfp.png" alt="" width="360" height="360"><img class="on-light" src="assets/pfp-inverted.png" alt="" width="360" height="360"></span>
       </div>
     </section>
+   </div>
   </div>
 
-  <section class="sect wrap" id="log">
-    <div class="sect-head">
+  <section class="sect wrap" id="log" data-story="log">
+   <div class="pin">
+    <div class="sect-head" data-rv>
       <h2>Eight weeks, in commits.</h2>
       <p>Every square is a day across the four projects and their sites, counted from git. Brighter means more commits.</p>
     </div>
@@ -120,19 +123,20 @@
         <p class="heat-total">698 commits <span>on 27 days, 10 Oct to 30 Nov 2026</span></p>
       </div>
       <ol class="marks">
-        <li class="big"><time datetime="2026-10-10">10 Oct</time><p>First commit: a spec and a roadmap for the harness that became Last AI.</p></li>
-        <li><time datetime="2026-11-05">5 Nov</time><p>LastEngine starts, written from papers and specs, no borrowed code.</p></li>
-        <li><time datetime="2026-11-11">11 Nov</time><p>Model-Downloader starts.</p></li>
-        <li class="big"><time datetime="2026-11-12">12 Nov</time><p>LastEngine v0.1.0 beats llama.cpp on prefill for a 35B model on a 4 GB laptop GPU.</p></li>
-        <li><time datetime="2026-11-13">13 Nov</time><p>Busiest day: 206 commits, including the rename to Last AI across every repo.</p></li>
-        <li class="big"><time datetime="2026-11-16">16 Nov</time><p>Last AI 0.1.0-alpha.3 ships for Linux, Windows and macOS.</p></li>
-        <li><time datetime="2026-11-21">21 Nov</time><p>Binaries and folders renamed to <code>lai</code>.</p></li>
+        <li class="big" style="--at:0"><time datetime="2026-10-10">10 Oct</time><p>First commit: a spec and a roadmap for the harness that became Last AI.</p></li>
+        <li style="--at:26"><time datetime="2026-11-05">5 Nov</time><p>LastEngine starts, written from papers and specs, no borrowed code.</p></li>
+        <li style="--at:32"><time datetime="2026-11-11">11 Nov</time><p>Model-Downloader starts.</p></li>
+        <li class="big" style="--at:33"><time datetime="2026-11-12">12 Nov</time><p>LastEngine v0.1.0 beats llama.cpp on prefill for a 35B model on a 4 GB laptop GPU.</p></li>
+        <li style="--at:34"><time datetime="2026-11-13">13 Nov</time><p>Busiest day: 206 commits, including the rename to Last AI across every repo.</p></li>
+        <li class="big" style="--at:37"><time datetime="2026-11-16">16 Nov</time><p>Last AI 0.1.0-alpha.3 ships for Linux, Windows and macOS.</p></li>
+        <li style="--at:42"><time datetime="2026-11-21">21 Nov</time><p>Binaries and folders renamed to <code>lai</code>.</p></li>
       </ol>
     </div>
+   </div>
   </section>
 
-  <section class="sect wrap" id="work">
-    <div class="sect-head">
+  <section class="sect wrap" id="work" data-story="work">
+    <div class="sect-head" data-rv>
       <h2>What I'm building.</h2>
       <p>One app, and three tools it needed that also work on their own.</p>
     </div>
@@ -174,12 +178,12 @@
 
   <section class="sect wrap" id="about">
     <div class="about">
-      <div class="prose">
+      <div class="prose" data-rv>
         <p>I've been learning software for seven years, mostly by building things and reading other people's code.</p>
         <p>The thread through all of it is AI: how models actually behave, where they fall over, and the plumbing that lets one run usefully on a normal machine instead of someone else's server.</p>
         <p>I also do technical support. That is where I learned the difference between a feature that exists and a person who can get through it, and it shows in what I build: defaults explained, failures named, nothing phoning home.</p>
       </div>
-      <div class="side">
+      <div class="side" data-rv>
         <div>
           <h3>Speaks</h3>
           <ul class="chips"><li>Arabic</li><li>Turkish</li><li>English</li></ul>
@@ -198,12 +202,12 @@
 
   <section class="sect wrap" id="contact">
     <div class="contact-grid">
-    <div class="contact">
+    <div class="contact" data-rv>
       <h2>Say hello.</h2>
       <a class="mail" href="mailto:omarbarood64@gmail.com">omarbarood64@gmail.com</a>
       <p>Email is fastest. For a bug or an idea about a project, open an issue on its repository.</p>
     </div>
-    <div class="planet" data-ascii="planet" data-cols="58" aria-hidden="true"></div>
+    <div class="planet" data-rv data-ascii="planet" data-cols="58" aria-hidden="true"></div>
     </div>
   </section>
 </main>
@@ -218,6 +222,7 @@
     <a href="https://github.com/TheSyrianDev">GitHub</a>
   </nav>
 </footer>
+<script src="story.js" defer></script>
 <script src="theme.js" defer></script>
 <script src="fx.js" defer></script>
 <script src="ascii.js" defer></script>

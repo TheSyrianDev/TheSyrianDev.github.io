@@ -14,6 +14,7 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const art = document.querySelector(".mark-art");
   const hud = stage.querySelector("[data-hud]");
+  const prog = () => parseFloat(getComputedStyle(stage).getPropertyValue("--p")) || 0;
 
   const COUNT = 2000;
   const SPIN = 0.045;              // rad/s, the panorama turn
@@ -87,7 +88,7 @@
 
   const draw = (now) => {
     const dt = prev ? Math.min(0.05, (now - prev) / 1000) : 0; prev = now;
-    if (!reduce) yaw += SPIN * dt;
+    if (!reduce) yaw += SPIN * dt * (1 - 0.85 * (root.classList.contains("story-on") ? Math.min(1, prog()) : 0));
     const pitch = 0.14 * Math.sin((now / 1000) * 0.06);
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     const p = palette(), light = root.dataset.theme === "light";

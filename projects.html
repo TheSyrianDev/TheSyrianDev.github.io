@@ -6,7 +6,7 @@
 <title>Projects, Omar Barood</title>
 <meta name="description" content="Omar Barood (TheSyrianDev): student and developer. Builds local-first AI software in Rust: Last AI, LastHarness, LastEngine and Model-Downloader.">
 <meta name="theme-color" content="#0e0d0b">
-<script>(function(){var t;try{t=localStorage.getItem("tsd-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t})();</script>
+<script>(function(){var t;try{t=localStorage.getItem("tsd-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;var c=document.documentElement.classList;if(!matchMedia("(prefers-reduced-motion: reduce)").matches){c.add("story-on");if(!(window.CSS&&CSS.supports&&CSS.supports("animation-timeline: view()"))||/story=js/.test(location.search))c.add("js-story")}})();</script>
 <link rel="icon" href="assets/favicon-64.png" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,7 +37,7 @@
   </section>
 
   <section class="sect wrap" id="all">
-    <article class="proj" id="last-ai">
+    <article data-rv class="proj" id="last-ai">
       <div class="proj-id"><span class="state"><b>alpha</b> 0.1.0-alpha.3</span><h3>Last AI</h3></div>
       <div class="proj-body">
         <p>An AI studio for one computer: a desktop app, a terminal client and a browser page, all talking to one local core.</p>
@@ -54,7 +54,7 @@ lai-gui</p>
       </div>
     </article>
 
-    <article class="proj" id="lastengine">
+    <article data-rv class="proj" id="lastengine">
       <div class="proj-id"><span class="state"><b>v0.1.0</b> · in development</span><h3>LastEngine</h3></div>
       <div class="proj-body">
         <p>An LLM inference engine in Rust with CUDA kernels, aimed at mixture-of-experts models on small GPUs.</p>
@@ -69,7 +69,7 @@ lai-gui</p>
       </div>
     </article>
 
-    <article class="proj" id="lastharness">
+    <article data-rv class="proj" id="lastharness">
       <div class="proj-id"><span class="state"><b>alpha</b></span><h3>LastHarness</h3></div>
       <div class="proj-body">
         <p>The harness from Last AI on its own, with its own terminal and desktop app. It works against any OpenAI-compatible server.</p>
@@ -82,7 +82,7 @@ lai-gui</p>
       </div>
     </article>
 
-    <article class="proj" id="model-downloader">
+    <article data-rv class="proj" id="model-downloader">
       <div class="proj-id"><span class="state"><b>beta</b> · 0.4.0-rc.1</span><h3>Model-Downloader</h3></div>
       <div class="proj-body">
         <p>A downloader for models and datasets from Hugging Face and ModelScope, and over BitTorrent if you opt in.</p>
@@ -99,7 +99,7 @@ lai-gui</p>
 
   <section class="sect wrap" id="how">
     <div class="sect-head"><h2>How I build.</h2></div>
-    <div class="rules">
+    <div class="rules" data-rv>
       <div><h3>Nothing rented.</h3><p>No account, no server of mine in the middle. If you turn the network off, it still works.</p></div>
       <div><h3>Readable and portable.</h3><p>Settings in TOML, notes and departments in Markdown. You can open, copy and fix all of it yourself.</p></div>
       <div><h3>Honest about the state.</h3><p>Version numbers mean what they say. What is not built yet is written down, next to what is.</p></div>
@@ -116,6 +116,7 @@ lai-gui</p>
     <a href="https://github.com/TheSyrianDev">GitHub</a>
   </nav>
 </footer>
+<script src="story.js" defer></script>
 <script src="theme.js" defer></script>
 <script src="ascii.js" defer></script>
 </body>
