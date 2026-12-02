@@ -21,8 +21,11 @@
   const mono = () => getComputedStyle(root).getPropertyValue("--font-mono").trim() || "monospace";
 
   const fit = (c) => {
-    const dpr = Math.min(devicePixelRatio || 1, 2), r = c.getBoundingClientRect();
-    const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    // layout size, not the transformed rect: a scaled or hidden parent must not resize the canvas
+    const lw = c.offsetWidth, lh = c.offsetHeight;
+    if (!lw || !lh) return false;
+    const w = Math.round(lw * dpr), h = Math.round(lh * dpr);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; return true; }
     return false;
   };
@@ -59,7 +62,7 @@
      picture behind it. Now and then a diagonal band does the same on its own. */
   const mark = (host) => {
     const src = host.dataset.src || "assets/pfp.png";
-    const COLS = Math.max(44, Math.min(+host.dataset.cols || 120, Math.round(host.getBoundingClientRect().width / 3.2))), ROWS = Math.round(COLS / 1.8);
+    const COLS = Math.max(44, Math.min(+host.dataset.cols || 120, Math.round((host.offsetWidth || host.getBoundingClientRect().width) / 3.2))), ROWS = Math.round(COLS / 1.8);
     const canvas = document.createElement("canvas");
     canvas.className = "ascii-canvas"; canvas.setAttribute("aria-hidden", "true");
     host.append(canvas);
