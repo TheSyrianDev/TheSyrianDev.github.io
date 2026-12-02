@@ -478,3 +478,5 @@ body {
 @media (max-width: 420px) { .top-nav { gap: var(--s-sm); } .top-in { gap: var(--s-sm); } }
 .who-name { font-weight: 600; }
 @media (max-width: 420px) { .who-name { display: none; } }
+/* the hero sky is painted by fx.js; underneath it, a deep space base for the first frame */
+#fx { -webkit-mask-image: linear-gradient(#000 50%, transparent 97%); mask-image: linear-gradient(#000 50%, transparent 97%); }
