@@ -133,7 +133,7 @@
       return grey ? "28,25,20" : `${(r * 0.62) | 0},${(g * 0.48) | 0},${(b * 0.2) | 0}`;
     };
 
-    let sweep = -1, nextSweep = 2500;
+    let sweep = -1, nextSweep = 1500;
     const start = () => whileVisible(canvas, (t, dt) => {
       fit(canvas);
       const W = canvas.width, H = canvas.height, cw = W / COLS, ch = H / ROWS;
@@ -141,15 +141,20 @@
       ctx.globalCompositeOperation = "source-over";
       ctx.clearRect(0, 0, W, H);
       if (pic.complete && pic.naturalWidth) ctx.drawImage(pic, 0, 0, W, H);
-      if (t > nextSweep) { sweep = 0; nextSweep = t + 9000 + Math.random() * 5000; }
-      if (sweep >= 0) { sweep += dt * 0.7; if (sweep > 1.6) sweep = -1; }
+      // the scan: a bright scrambling edge crosses the picture from top left to
+      // bottom right, leaving characters behind that fade back into the picture
+      if (t > nextSweep) { sweep = 0; nextSweep = t + 5000 + Math.random() * 1500; }
+      if (sweep >= 0) { sweep += dt * 0.85; if (sweep > 1.7) sweep = -1; }
+      const front = sweep - 0.35;
       const px = ptr.x * COLS, py = ptr.y * ROWS, R = COLS * 0.14;
       const hot = [];
       for (const c of cells) {
         const diag = (c.x / COLS + c.y / ROWS) / 2;
-        const band = sweep >= 0 ? Math.max(0, 1 - Math.abs(diag - (sweep - 0.3)) / 0.05) : 0;
+        const d = sweep >= 0 ? diag - front : 9;
+        c.flash = d > -0.035 && d < 0.02 ? 1 - Math.abs(d + 0.0075) / 0.0275 : 0;
+        const tail = d <= 0 && d > -0.3 ? 1 + d / 0.3 : 0;
         const near = ptr.on ? Math.min(1, Math.max(0, 1 - Math.hypot(c.x - px, (c.y - py) * 1.8) / R) * 1.6) : 0;
-        c.hot = Math.max(c.hot - dt * 0.9, near, band);
+        c.hot = Math.max(c.hot - dt * 0.9, near, tail, c.flash);
         if (c.hot > 0.02) hot.push(c);
         else c.tmp = null;
       }
@@ -165,6 +170,17 @@
       ctx.font = `600 ${(ch * 0.95).toFixed(1)}px ${mono()}`;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       for (const c of hot) {
+        if (c.flash > 0.1) {
+          // the edge itself: scrambled, bright, glowing
+          c.tmp = c.kind ? pick(NOISE) : Math.random() < 0.5 ? "0" : "1";
+          const col = light ? "28,25,20" : "255,241,207";
+          ctx.shadowColor = light ? "rgba(166,114,12,0.6)" : "rgba(255,226,160,0.9)";
+          ctx.shadowBlur = ch * 0.9;
+          ctx.fillStyle = `rgba(${col},${(c.kind ? 1 : 0.7) * Math.min(1, 0.4 + c.flash).toFixed(2)})`;
+          ctx.fillText(c.tmp, (c.x + 0.5) * cw, (c.y + 0.5) * ch);
+          ctx.shadowBlur = 0;
+          continue;
+        }
         if (c.hot > 0.5 && Math.random() < dt * 8) c.tmp = c.kind ? pick(NOISE) : Math.random() < 0.5 ? "0" : "1";
         if (c.hot <= 0.5) c.tmp = null;
         const a = Math.min(1, c.hot * 1.4) * (c.kind ? 1 : light ? 0.45 : 0.4);
