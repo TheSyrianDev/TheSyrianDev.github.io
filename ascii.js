@@ -215,7 +215,7 @@
       let lx = sun.x, ly = -sun.y, lz = 0.9; const ll = Math.hypot(lx, ly, lz); lx /= ll; ly /= ll; lz /= ll;
       const R = ROWS * 0.3, cx = COLS / 2, cy = ROWS / 2, ASP = 1.8;   // characters are about twice as tall as wide
       const tilt = 0.32, ct = Math.cos(tilt), st = Math.sin(tilt);
-      const warm = light ? [140, 90, 10] : [240, 196, 110], cool = light ? [70, 72, 160] : [96, 104, 220];
+      const warm = light ? [140, 90, 10] : [240, 196, 110], cool = light ? [92, 96, 108] : [110, 118, 136];
       const put = (x, y, g, a, c) => { ctx.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a.toFixed(2)})`; ctx.fillText(g, (x + 0.5) * cw, (y + 0.5) * ch); };
       const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
       const ringAt = (x, y, front) => {
@@ -274,7 +274,7 @@
       const cols = W / cw, light = isLight();
       ctx.clearRect(0, 0, W, H);
       ctx.font = `500 ${ch.toFixed(1)}px ${mono()}`; ctx.textBaseline = "top";
-      const warm = light ? "140,90,10" : "227,178,79", cool = light ? "70,72,160" : "169,196,255";
+      const warm = light ? "140,90,10" : "227,178,79", cool = light ? "92,96,108" : "214,224,255";
       for (const s of stars) {
         s.x -= dt * (0.4 + s.z * 2.2);
         if (s.x < -1) s.x += cols + 1;

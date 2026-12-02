@@ -377,22 +377,23 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
 
 /* ---------- space: nebula washes, gradient type and edges ---------- */
 :root {
-  --neb-1: rgba(98, 84, 214, 0.20);   /* violet */
-  --neb-2: rgba(40, 120, 200, 0.14);  /* deep blue */
-  --neb-3: rgba(227, 178, 79, 0.12);  /* the gold of the O */
-  --neb-4: rgba(190, 70, 150, 0.10);  /* magenta dust */
-  --edge-a: rgba(227, 178, 79, 0.55);
-  --edge-b: rgba(120, 110, 240, 0.45);
-  --edge-c: rgba(80, 170, 230, 0.35);
+  /* gold is the only accent; the colour in the sky comes from the photograph */
+  --neb-1: transparent;
+  --neb-2: transparent;
+  --neb-3: rgba(227, 178, 79, 0.10);  /* the gold of the O */
+  --neb-4: transparent;
+  --edge-a: rgba(227, 178, 79, 0.5);
+  --edge-b: transparent;
+  --edge-c: transparent;
 }
 :root[data-theme="light"] {
-  --neb-1: rgba(98, 84, 214, 0.10);
-  --neb-2: rgba(40, 120, 200, 0.07);
-  --neb-3: rgba(166, 114, 12, 0.10);
-  --neb-4: rgba(190, 70, 150, 0.06);
-  --edge-a: rgba(166, 114, 12, 0.55);
-  --edge-b: rgba(90, 80, 200, 0.40);
-  --edge-c: rgba(40, 130, 190, 0.30);
+  --neb-1: transparent;
+  --neb-2: transparent;
+  --neb-3: rgba(166, 114, 12, 0.08);
+  --neb-4: transparent;
+  --edge-a: rgba(166, 114, 12, 0.5);
+  --edge-b: transparent;
+  --edge-c: transparent;
 }
 body {
   background:
@@ -410,19 +411,11 @@ body {
     radial-gradient(36rem 22rem at 30% 90%, var(--neb-2), transparent 70%),
     radial-gradient(30rem 18rem at 60% 70%, var(--neb-4), transparent 70%);
 }
-.hero h1 .gold, .sect-head h2, .contact h2, .page-head h1 {
-  background: linear-gradient(100deg, var(--ink) 0%, var(--ink) 30%, var(--gold-2) 62%, #9d8cff 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  text-shadow: none;
-}
-.hero h1 .gold { background: linear-gradient(100deg, var(--gold-2), var(--gold) 45%, #a493ff); -webkit-background-clip: text; background-clip: text; }
-:root[data-theme="light"] .sect-head h2, :root[data-theme="light"] .contact h2, :root[data-theme="light"] .page-head h1 {
-  background-image: linear-gradient(100deg, var(--ink) 0%, var(--ink) 35%, var(--gold) 70%, #5b4bc4 100%);
-}
-:root[data-theme="light"] .hero h1 .gold { background-image: linear-gradient(100deg, var(--gold), #8a5c04 45%, #5b4bc4); }
+/* headings in plain ink; the one gold word stays solid gold */
+.hero h1 .gold { background: none; color: var(--gold); -webkit-text-fill-color: currentColor; }
 .sect::before { display: none; }
 
-/* cards: a gradient edge (gold to violet to blue) drawn with a masked border */
+/* cards: a gold edge at one corner, fading out, drawn with a masked border */
 .flag, .tool, .heat-wrap { position: relative; }
 .flag::before, .tool::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
@@ -434,8 +427,8 @@ body {
 .flag:hover::before, .tool:hover::before { opacity: 1; }
 .flag { background: radial-gradient(34rem 18rem at 100% 100%, var(--neb-1), transparent 70%), radial-gradient(26rem 14rem at 0% 0%, var(--neb-3), transparent 70%), linear-gradient(160deg, color-mix(in srgb, var(--bg-2) 85%, transparent), color-mix(in srgb, var(--bg) 70%, transparent)); }
 .tool { background: radial-gradient(18rem 10rem at 100% 0%, var(--neb-2), transparent 70%), linear-gradient(170deg, color-mix(in srgb, var(--bg-2) 85%, transparent), color-mix(in srgb, var(--bg) 70%, transparent)); }
-.pill-gold { background: linear-gradient(110deg, var(--gold-2), var(--gold) 55%, #b49bff); border-color: transparent; }
-.pill-gold:hover { background: linear-gradient(110deg, var(--gold-2), var(--gold-2) 40%, #c6b3ff); border-color: transparent; }
+.pill-gold { background: var(--gold); border-color: transparent; }
+.pill-gold:hover { background: var(--gold-2); border-color: transparent; }
 
 /* ---------- ASCII pieces (ascii.js) ---------- */
 .ascii-canvas { display: block; width: 100%; height: 100%; }
@@ -453,7 +446,7 @@ body {
 .ascii-rule {
   position: absolute; left: var(--pad, 0); right: var(--pad, 0); top: -0.6em; display: flex; overflow: hidden; white-space: pre;
   font: 500 0.75rem/1.2 var(--font-mono); color: var(--ink-3); pointer-events: none;
-  background: linear-gradient(90deg, var(--gold), var(--ink-3) 30%, var(--ink-3) 70%, #9d8cff);
+  background: linear-gradient(90deg, var(--gold), var(--ink-3) 30%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .sect { border-top-color: transparent; }
@@ -461,9 +454,8 @@ body {
 
 [data-corners] { position: relative; }
 .cn { position: absolute; font: 500 0.8rem/1 var(--font-mono); color: var(--gold); pointer-events: none; opacity: 0.8; }
-.cn-tl { top: -0.45rem; left: -0.3rem; } .cn-tr { top: -0.45rem; right: -0.3rem; color: #9d8cff; }
-.cn-bl { bottom: -0.45rem; left: -0.3rem; color: #9d8cff; } .cn-br { bottom: -0.45rem; right: -0.3rem; }
-:root[data-theme="light"] .cn-tr, :root[data-theme="light"] .cn-bl { color: #5b4bc4; }
+.cn-tl { top: -0.45rem; left: -0.3rem; } .cn-tr { top: -0.45rem; right: -0.3rem; color: var(--ink-3); }
+.cn-bl { bottom: -0.45rem; left: -0.3rem; color: var(--ink-3); } .cn-br { bottom: -0.45rem; right: -0.3rem; }
 
 .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-2xl); align-items: center; }
 .planet { width: 100%; }

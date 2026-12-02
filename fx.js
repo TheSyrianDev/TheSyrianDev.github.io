@@ -48,7 +48,7 @@
 
   const palette = () => root.dataset.theme === "light"
     ? { warm: "255,248,225", cool: "255,255,255", core: "255,255,255", k: 0.5 }
-    : { warm: "227,178,79", cool: "169,196,255", core: "255,241,207", k: 1 };
+    : { warm: "227,178,79", cool: "214,224,255", core: "255,241,207", k: 1 };
 
   /* The sky behind the stars: real 360 degree photographs, wrapped around the
      full turn so they move with the stars.
