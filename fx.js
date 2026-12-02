@@ -1,8 +1,10 @@
 /* The world behind the page.
    One fixed backdrop, painted here, that the whole page sits on. It is a view
    into a sky that is turning slowly on its own, and scrolling tilts the view
-   upward: day sky and clouds at the top of the page, dusk, then deep space with
-   the Milky Way and stars further down. Light theme: sunny sky easing into a
+   upward: light theme: day sky and clouds at the top of the page, dusk, then deep space with
+   the Milky Way and stars further down. Dark theme: always night, from the first
+   frame (the theme is read from <html data-theme>, set by the head script); scrolling
+   only deepens it. Light theme: sunny sky easing into a
    soft warm paper tone. Nothing cuts; every layer crossfades with scroll.
    Stars are characters chosen by brightness, with a short trail of dots.
    Reduced motion: no spin, no tilt; the blend still follows the scroll
@@ -80,6 +82,7 @@
     ctx.restore();
   };
 
+  let nightAt = 0;
   let yaw = Math.random() * Math.PI * 2, prev = 0, sampleAt = 0, hudAt = 0, ts = -1;
   const scrollP = () => clamp(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
 
@@ -104,14 +107,25 @@
       ctx.fillStyle = `rgba(${bg},${(0.97 * smooth(0.03, 0.4, ts)).toFixed(3)})`;
       ctx.fillRect(0, 0, W, H);
     } else {
-      layer(pics.day, 1 - space, yaw, pitch, 0, 0.55);
-      layer(pics.night, space, yaw, pitch, -0.32, 0.5);
-      // dusk at the top (the day sky dimmed to a deep blue), clearer space below
-      ctx.fillStyle = `rgba(10,9,8,${(0.5 - 0.3 * space).toFixed(3)})`;
+      // always night. A deep blue base shows until the photograph has loaded, then it fades in.
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, "#070a14"); g.addColorStop(1, "#0b0a10");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      if (ready(pics.night) && !nightAt) nightAt = now;
+      const fade = nightAt ? clamp((now - nightAt) / 700) : 0;
+      layer(pics.night, fade, yaw, pitch, -0.32, 0.5);
+      // scrolling only varies the night: dimmer and bluer near the top, the Milky Way
+      // clearer further down, and a faint aurora-green and violet wash in between
+      ctx.fillStyle = `rgba(6,8,18,${(0.42 - 0.3 * space).toFixed(3)})`;
       ctx.fillRect(0, 0, W, H);
+      const au = 0.05 + 0.1 * Math.sin(Math.PI * smooth(0.08, 0.95, ts));
+      const ag = ctx.createLinearGradient(0, H * 0.1, 0, H);
+      ag.addColorStop(0, `rgba(60,200,170,0)`); ag.addColorStop(0.45, `rgba(70,190,170,${au.toFixed(3)})`);
+      ag.addColorStop(0.75, `rgba(120,90,200,${(au * 0.8).toFixed(3)})`); ag.addColorStop(1, "rgba(120,90,200,0)");
+      ctx.fillStyle = ag; ctx.fillRect(0, 0, W, H);
     }
 
-    const k = light ? 0.55 * (1 - smooth(0.0, 0.3, ts)) : 0.2 + 0.8 * smooth(0.05, 0.55, ts);   // stars come out with the dark
+    const k = light ? 0.55 * (1 - smooth(0.0, 0.3, ts)) : 0.6 + 0.4 * smooth(0.05, 0.55, ts);   // night stars: already out, deeper further down
     if (k > 0.01) {
       const p = light
         ? { warm: "255,248,225", cool: "255,255,255", core: "255,255,255" }
@@ -159,7 +173,7 @@
     if (hud && now - hudAt > 200) {
       hudAt = now;
       const az = (((yaw * 180) / Math.PI) % 360 + 360) % 360, alt = (pitch * 180) / Math.PI;
-      hud.textContent = `az ${az.toFixed(1).padStart(5, "0")}°  alt ${alt >= 0 ? "+" : "-"}${Math.abs(alt).toFixed(1).padStart(4, "0")}°  ${space < 0.33 ? "day" : space < 0.75 ? "dusk" : "night"}`;
+      hud.textContent = `az ${az.toFixed(1).padStart(5, "0")}°  alt ${alt >= 0 ? "+" : "-"}${Math.abs(alt).toFixed(1).padStart(4, "0")}°  ${light ? (space < 0.33 ? "day" : space < 0.75 ? "dusk" : "night") : space < 0.5 ? "night" : "deep night"}`;
     }
     // the monogram sways a little with the sky
     if (art && !reduce) art.style.transform = `perspective(900px) rotateY(${(Math.sin((now / 1000) * 0.35) * 7).toFixed(2)}deg) rotateX(${(Math.sin((now / 1000) * 0.23) * 4).toFixed(2)}deg)`;

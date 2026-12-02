@@ -535,7 +535,6 @@ body { background: var(--bg); }
 }
 :root[data-scrolled] .top::before { opacity: 1; }
 :root[data-theme="light"]:not([data-scrolled]) .top::before { opacity: 1; backdrop-filter: none; -webkit-backdrop-filter: none; background: linear-gradient(color-mix(in srgb, var(--bg) 60%, transparent), transparent); }
-.who-name, .who span { opacity: var(--nm, 1); }
 .top-nav a { padding-inline: 0.15rem; }
 .top-nav { gap: var(--s-lg); }
 
@@ -564,3 +563,28 @@ body { background: var(--bg); }
 /* section pill: only where the left gutter has room, and it fades out into the footer */
 .flabel { left: 1.4rem; opacity: calc(1 - var(--near, 0)); transition: none; }
 @media (max-width: 1279px) { .flabel { display: none; } }
+
+/* the wordmark under the monogram; it is also the take-off point of the top-bar name.
+   Without the flight (reduced motion, no script) it is not shown and the bar is normal. */
+.who-txt { font-style: normal; display: inline-flex; align-items: baseline; gap: 0.95rem; }
+.who-txt b { font-weight: 600; }
+.hero-name, .fly-name { display: none; }
+.has-fly .mark .hero-name { display: block; position: absolute; left: 50%; top: calc(100% + 1.6rem); translate: -50% 0; margin: 0; white-space: nowrap; visibility: hidden; font-size: 1.0625rem; }
+.has-fly .mark .hero-name b, .fly-name b { font-weight: 600; }
+.has-fly .mark .hero-name span, .fly-name span { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; color: var(--ink-3); }
+.has-fly .fly-name { display: block; width: max-content; white-space: nowrap; font-size: 1.0625rem; line-height: 1.6; color: var(--ink); text-shadow: 0 0 14px color-mix(in srgb, var(--bg) 70%, transparent); animation: fly-in 1000ms 260ms var(--ease) both; }
+:root[data-theme="light"] .fly-name { text-shadow: 0 0 10px rgba(255, 255, 255, 0.9), 0 0 2px rgba(255, 255, 255, 0.8); }
+:root[data-theme="light"] .fly-name span { color: var(--ink-2); }
+.has-fly.landed .fly-name { opacity: 0 !important; }
+/* the real name takes over the moment the flying one lands */
+.has-fly .who-txt { opacity: 0; }
+.has-fly.landed .who-txt { opacity: 1; }
+/* top bar: nothing in it until the logo arrives, then it slides in */
+.has-fly .top { opacity: var(--tb, 0); transform: translate3d(0, calc((1 - var(--tb, 0)) * -0.6rem), 0); transition: none; }
+.has-fly:not(.top-on) .top { visibility: hidden; }
+@media (max-width: 640px) { .has-fly .mark .hero-name span { display: none; } .has-fly .fly-name span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .fly-name, .hero-name { display: none !important; } }
+
+/* Jupiter */
+.planet { position: relative; }
+.planet .ascii-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }

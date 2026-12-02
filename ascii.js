@@ -3,8 +3,8 @@
      glyphs in the logo's own colours, the inside of each letter is filled with
      faint dots. Now and then a scan line passes over it; near the pointer the
      characters scramble and settle back.
-   - [data-ascii="planet"]: a ringed planet in characters, turning slowly; the
-     pointer moves its sun.
+   - [data-ascii="jupiter"]: Jupiter with the Great Red Spot and four moons,
+     turning slowly (canvas, shaded per pixel).
    - [data-ascii="sky"]: a strip of drifting character stars, with the odd
      shooting star.
    - .sect: a small quiet marker (number and name) beside the section.
@@ -193,66 +193,117 @@
     });
   };
 
-  /* ---------- a ringed planet ---------- */
-  const planet = (host) => {
-    const COLS = +host.dataset.cols || 58, ROWS = Math.round(COLS * 0.42);
-    host.style.aspectRatio = `${COLS} / ${(ROWS * 1.8).toFixed(1)}`;
+  /* ---------- Jupiter ----------
+     A banded gas giant, shaded as a sphere (soft limb, lit from the upper left),
+     with the Great Red Spot and four small moons. The cloud texture is made once;
+     each frame turns it and shades it. */
+  const jupiter = (host) => {
+    host.style.aspectRatio = "5 / 4";
     const canvas = document.createElement("canvas");
     canvas.className = "ascii-canvas"; canvas.setAttribute("aria-hidden", "true");
     host.append(canvas);
-    const ctx = canvas.getContext("2d"), ptr = pointerIn(canvas);
-    const sun = { x: -0.6, y: -0.5 };
-    let spin = 0;
-    // a few fixed background stars in the empty cells
-    const stars = Array.from({ length: 26 }, () => ({ x: (Math.random() * COLS) | 0, y: (Math.random() * ROWS) | 0, c: pick(".  .+*"), p: Math.random() * 6 }));
-    whileVisible(canvas, (t, dt) => {
-      fit(canvas);
-      const W = canvas.width, H = canvas.height, cw = W / COLS, ch = H / ROWS, light = isLight();
-      ctx.clearRect(0, 0, W, H);
-      ctx.font = `600 ${(ch * 0.9).toFixed(1)}px ${mono()}`;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      spin += dt * 0.35;
-      const tx = ptr.on ? (ptr.x - 0.5) * 2.4 : -0.6 + Math.sin(t / 5000) * 0.5, ty = ptr.on ? (ptr.y - 0.5) * 2.4 : -0.5;
-      sun.x += (tx - sun.x) * Math.min(1, dt * 3); sun.y += (ty - sun.y) * Math.min(1, dt * 3);
-      let lx = sun.x, ly = -sun.y, lz = 0.9; const ll = Math.hypot(lx, ly, lz); lx /= ll; ly /= ll; lz /= ll;
-      const R = ROWS * 0.3, cx = COLS / 2, cy = ROWS / 2, ASP = 1.8;   // characters are about twice as tall as wide
-      const tilt = 0.32, ct = Math.cos(tilt), st = Math.sin(tilt);
-      const warm = light ? [140, 90, 10] : [240, 196, 110], cool = light ? [92, 96, 108] : [110, 118, 136];
-      const put = (x, y, g, a, c) => { ctx.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a.toFixed(2)})`; ctx.fillText(g, (x + 0.5) * cw, (y + 0.5) * ch); };
-      const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
-      const ringAt = (x, y, front) => {
-        // the ring is a flat ellipse; it is in front of the planet on its lower half
-        const X = (x - cx) / ASP, Y = (y - cy);
-        const rx = X, ry = Y / 0.28;   // squash for the view angle
-        const rr = Math.hypot(rx, ry) / R;
-        if (rr < 1.35 || rr > 2.05) return null;
-        if (front !== (Y > 0)) return null;
-        const band = Math.sin(rr * 26) * 0.5 + 0.5;
-        return { lv: 2 + Math.round(band * 4), k: (rr - 1.35) / 0.7 };
-      };
-      for (const s of stars) put(s.x, s.y, s.c, (0.25 + 0.25 * Math.sin(t / 900 + s.p)) * (light ? 0.6 : 1), light ? [80, 70, 60] : [200, 196, 230]);
-      for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-        const X = (x + 0.5 - cx) / ASP / R, Y = (y + 0.5 - cy) / R;
-        const r2 = X * X + Y * Y;
-        const back = ringAt(x + 0.5, y + 0.5, false);
-        if (r2 <= 1) {
-          const Z = Math.sqrt(1 - r2);
-          // tilt the planet, then read its bands by latitude and its storms by longitude
-          const yy = Y * ct - Z * st, zz = Y * st + Z * ct;
-          const lat = Math.asin(Math.max(-1, Math.min(1, -yy))), lon = Math.atan2(X, zz) + spin;
-          const bands = 0.5 + 0.5 * Math.sin(lat * 9 + Math.sin(lon * 2 + lat * 3) * 0.6);
-          const lit = Math.max(0, X * lx - Y * ly + Z * lz);
-          const v = Math.min(1, 0.06 + lit * (0.55 + 0.45 * bands));
-          const front = ringAt(x + 0.5, y + 0.5, true);
-          if (front) { put(x, y, RAMP[front.lv + 2], 0.85, mix(warm, cool, front.k)); continue; }
-          const lv = Math.max(1, Math.round(v * 9));
-          put(x, y, RAMP[lv], 0.35 + v * 0.65, mix(cool, warm, Math.min(1, lit * 1.2)));
-        } else {
-          const front = ringAt(x + 0.5, y + 0.5, true) || back;
-          if (front) put(x, y, RAMP[front.lv], 0.7, mix(warm, cool, front.k));
+    const ctx = canvas.getContext("2d");
+    const TW = 512, TH = 256, N = 340;      // texture (lon x lat) and the rendered disc size
+    // smooth value noise, tiling in longitude
+    const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+    const vnoise = (x, y, per) => {
+      const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+      const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+      const a = hash(((xi % per) + per) % per, yi), b = hash((((xi + 1) % per) + per) % per, yi);
+      const c = hash(((xi % per) + per) % per, yi + 1), d = hash((((xi + 1) % per) + per) % per, yi + 1);
+      return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+    };
+    const PAL = [[238, 226, 200], [222, 192, 150], [196, 150, 104], [170, 112, 74], [214, 178, 138], [150, 100, 70]];
+    const tex = new Float32Array(TW * TH * 3);
+    const SPOT = { lon: 0.62 * TW, lat: 0.655 * TH, rx: 0.075 * TW, ry: 0.052 * TH };
+    for (let y = 0; y < TH; y++) {
+      const lat = (y / TH - 0.5) * Math.PI;                 // -90 .. 90
+      for (let x = 0; x < TW; x++) {
+        const nx = x / TW;
+        // zonal flow: each band is stretched along longitude and wobbles at its edge
+        const warp = (vnoise(nx * 10, y / 14, 10) - 0.5) * 0.35 + (vnoise(nx * 26, y / 6, 26) - 0.5) * 0.12;
+        const q = Math.sin(lat * 7.2 + warp * 2.4) * 0.55 + Math.sin(lat * 17 + 1.3 + warp) * 0.22 + (vnoise(nx * 40, y / 3, 40) - 0.5) * 0.18;
+        const t = Math.min(0.999, Math.max(0, q * 0.5 + 0.5)) * (PAL.length - 1) * 0.84;
+        const i0 = Math.floor(t), f = t - i0;
+        let r = PAL[i0][0] + (PAL[i0 + 1][0] - PAL[i0][0]) * f, g = PAL[i0][1] + (PAL[i0 + 1][1] - PAL[i0][1]) * f, b = PAL[i0][2] + (PAL[i0 + 1][2] - PAL[i0][2]) * f;
+        // poles are hazy and darker
+        const pole = Math.pow(Math.abs(lat) / (Math.PI / 2), 3);
+        r = r * (1 - pole * 0.45) + 70 * pole * 0.45; g = g * (1 - pole * 0.4) + 74 * pole * 0.4; b = b * (1 - pole * 0.3) + 88 * pole * 0.3;
+        // the Great Red Spot: an oval in the south, with a pale collar
+        let dx = Math.abs(x - SPOT.lon); dx = Math.min(dx, TW - dx);
+        const dd = Math.hypot(dx / SPOT.rx, (y - SPOT.lat) / SPOT.ry);
+        if (dd < 1.5) {
+          const core = 1 - smooth(0.55, 1.0, dd), collar = smooth(0.9, 1.0, dd) * (1 - smooth(1.0, 1.5, dd));
+          const sw = (vnoise(nx * 60, y / 2, 60) - 0.5) * 0.25;
+          r += (188 - r) * core + (240 - r) * collar * 0.45; g += (84 + sw * 60 - g) * core + (222 - g) * collar * 0.45; b += (58 - b) * core + (190 - b) * collar * 0.45;
         }
+        const o = (y * TW + x) * 3; tex[o] = r; tex[o + 1] = g; tex[o + 2] = b;
       }
-    }, 24);
+    }
+    function smooth(a, b, v) { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }
+    const off = document.createElement("canvas"); off.width = off.height = N;
+    const octx = off.getContext("2d"), img = octx.createImageData(N, N), px = img.data;
+    const L = (() => { const v = [-0.55, -0.45, 0.7], m = Math.hypot(...v); return v.map((c) => c / m); })();
+    const TILT = 0.07;                                      // a touch of axial tilt
+    const ct = Math.cos(TILT), st = Math.sin(TILT);
+    const moons = [
+      { r: 0.62, p: 5.4, a: 0.2, s: 0.017, c: "236,214,150" },   // Io
+      { r: 0.76, p: 9.6, a: 2.1, s: 0.014, c: "226,222,214" },   // Europa
+      { r: 0.94, p: 19, a: 4.0, s: 0.022, c: "190,176,160" },    // Ganymede
+      { r: 1.12, p: 44, a: 1.1, s: 0.02, c: "132,120,108" },     // Callisto
+    ];
+    const render = (spin) => {
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const X = ((x + 0.5) / N) * 2 - 1, Y = ((y + 0.5) / N) * 2 - 1, r2 = X * X + Y * Y, o = (y * N + x) * 4;
+        if (r2 >= 1) { px[o + 3] = 0; continue; }
+        const Z = Math.sqrt(1 - r2), yy = Y * ct - Z * st, zz = Y * st + Z * ct;
+        const lat = Math.asin(Math.max(-1, Math.min(1, -yy))), lon = Math.atan2(X, zz) + spin;
+        let tx = ((lon / (Math.PI * 2)) % 1 + 1) % 1 * TW, ty = (0.5 - lat / Math.PI) * (TH - 1);
+        const x0 = Math.floor(tx), fx = tx - x0, y0 = Math.min(TH - 2, Math.floor(ty)), fy = ty - y0, x1 = (x0 + 1) % TW;
+        let r = 0, g = 0, b = 0;
+        for (let k = 0; k < 3; k++) {
+          const v = (tex[(y0 * TW + x0) * 3 + k] * (1 - fx) + tex[(y0 * TW + x1) * 3 + k] * fx) * (1 - fy) + (tex[((y0 + 1) * TW + x0) * 3 + k] * (1 - fx) + tex[((y0 + 1) * TW + x1) * 3 + k] * fx) * fy;
+          if (k === 0) r = v; else if (k === 1) g = v; else b = v;
+        }
+        const lit = Math.max(0, X * L[0] + Y * L[1] + Z * L[2]);
+        const limb = 0.35 + 0.65 * Math.pow(Z, 0.55);     // soft darkening toward the edge
+        const sh = Math.min(1.05, 0.1 + 1.0 * Math.pow(lit, 0.8)) * limb;
+        const edge = 1 - smooth(0.965, 1, Math.sqrt(r2));  // anti-aliased rim
+        px[o] = Math.min(255, r * sh); px[o + 1] = Math.min(255, g * sh); px[o + 2] = Math.min(255, b * sh * 0.97); px[o + 3] = 255 * edge;
+      }
+      octx.putImageData(img, 0, 0);
+    };
+    let spin = Math.random() * 6, last = -1e9;
+    whileVisible(canvas, (t, dt) => {
+      const resized = fit(canvas);
+      const W = canvas.width, H = canvas.height, R = Math.min(W * 0.3, H * 0.4), cx = W * 0.5, cy = H * 0.5;
+      spin += dt * 0.05;
+      ctx.clearRect(0, 0, W, H);
+      const light = isLight(), tt = t / 1000;
+      // a faint haze around the planet
+      const halo = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.28);
+      halo.addColorStop(0, light ? "rgba(196,140,90,0.14)" : "rgba(227,178,79,0.16)"); halo.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
+      const dot = (m) => {
+        const ang = m.a + (tt / m.p) * Math.PI * 2 * 0.6, mx = cx + Math.cos(ang) * m.r * R * 2.2, my = cy + Math.sin(ang) * m.r * R * 0.18 - m.r * R * 0.05;
+        return { m, x: mx, y: my, front: Math.sin(ang) > 0, vis: !(Math.abs(mx - cx) < R && Math.sin(ang) <= 0) };
+      };
+      const ds = moons.map(dot);
+      const drawMoon = (d) => {
+        if (!d.vis) return;
+        const rr = d.m.s * W * (d.front ? 1.1 : 0.9);
+        ctx.fillStyle = `rgba(${d.m.c},${light ? 0.95 : 0.9})`;
+        ctx.beginPath(); ctx.arc(d.x, d.y, rr, 0, Math.PI * 2); ctx.fill();
+        // dark side of each moon
+        ctx.fillStyle = "rgba(10,9,8,0.45)";
+        ctx.beginPath(); ctx.arc(d.x + rr * 0.35, d.y + rr * 0.3, rr, 0, Math.PI * 2); ctx.arc(d.x, d.y, rr, 0, Math.PI * 2, true); ctx.fill("evenodd");
+      };
+      ds.filter((d) => !d.front).forEach(drawMoon);
+      if (t - last > 70 || resized || reduce) { last = t; render(spin); }
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(off, cx - R, cy - R, R * 2, R * 2);
+      ds.filter((d) => d.front).forEach(drawMoon);
+    }, 20);
   };
 
   /* ---------- a strip of drifting stars ---------- */
@@ -308,7 +359,7 @@
 
   const run = () => {
     document.querySelectorAll('[data-ascii="mark"]').forEach(mark);
-    document.querySelectorAll('[data-ascii="planet"]').forEach(planet);
+    document.querySelectorAll('[data-ascii="jupiter"]').forEach(jupiter);
     document.querySelectorAll('[data-ascii="sky"]').forEach(sky);
     document.querySelectorAll(".sect").forEach(marker);
   };

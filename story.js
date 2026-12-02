@@ -55,6 +55,14 @@
     document.body.append(fly);
     root.classList.add("has-fly");
   }
+  /* the wordmark: a copy of the top-bar name flies from the hero line under the monogram */
+  const heroName = slot && slot.querySelector(".hero-name");
+  let flyName = null;
+  if (fly && heroName) {
+    flyName = el("div", "fly fly-name", heroName.innerHTML);
+    flyName.setAttribute("aria-hidden", "true");
+    document.body.append(flyName);
+  }
   const logo = () => document.querySelector(root.dataset.theme === "light" ? ".who .on-light" : ".who .on-dark");
   let slotW = 1;
   const boxes = () => { if (fly) { slotW = slot.offsetWidth; fly.style.width = fly.style.height = `${slotW}px`; } };
@@ -95,9 +103,25 @@
       fly.style.transform = `translate3d(${(from.left + (to.left - from.left) * e).toFixed(2)}px, ${(from.top + (to.top - from.top) * e).toFixed(2)}px, 0) scale(${k.toFixed(4)})`;
       fly.style.setProperty("--e", e.toFixed(3));
       root.style.setProperty("--fe", e.toFixed(3));
-      // the top-bar name steps aside while the monogram crosses it, then returns
-      const nm = 1 - smooth(0.45, 0.6, e) * (1 - smooth(0.975, 1, e));
-      root.style.setProperty("--nm", nm.toFixed(3));
+      // the top bar does not exist until the logo arrives, then it slides in
+      root.style.setProperty("--tb", clamp((e - 0.82) / 0.16).toFixed(3));
+      root.classList.toggle("top-on", e > 0.84);
+      root.classList.toggle("landed", e > 0.995);
+      if (flyName) {
+        const tx = document.querySelector(".who-txt"), tr = tx ? tx.getBoundingClientRect() : null, hr = heroName.getBoundingClientRect();
+        const fw = flyName.offsetWidth || 1, fh = flyName.offsetHeight || 1;
+        if (tr && tr.width > 4) {
+          const s0 = hr.width / fw, s1 = tr.width / fw, sc = s0 + (s1 - s0) * e;
+          const cx = hr.left + (tr.left - hr.left) * e, cy = hr.top + hr.height / 2 + ((tr.top + tr.height / 2) - (hr.top + hr.height / 2)) * e;
+          flyName.style.transform = `translate3d(${cx.toFixed(2)}px, ${(cy - (fh * sc) / 2).toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+          flyName.style.opacity = "";
+        } else {
+          // no name in the bar at this width: it follows the monogram in and fades
+          const sc = hr.width / fw;
+          flyName.style.transform = `translate3d(${hr.left.toFixed(2)}px, ${hr.top.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+          flyName.style.opacity = (1 - smooth(0.05, 0.5, e)).toFixed(3);
+        }
+      }
     }
   };
   const tick = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
