@@ -30,13 +30,14 @@
   </div>
 </header>
 
+<div class="world" aria-hidden="true">
+  <canvas id="fx"></canvas>
+  <div class="hud"><span class="hud-tag">sky / live</span><span data-hud>az 000.0°  alt +00.0°</span></div>
+</div>
+
 <main id="main">
-  <div class="stage">
-   <div class="pin">
-    <canvas id="fx" aria-hidden="true"></canvas>
-    <div class="hud" aria-hidden="true"><span class="hud-tag">sky / live</span><span data-hud>az 000.0°  alt +00.0°</span></div>
-    <section class="hero wrap">
-      <div>
+    <section class="hero wrap" id="top" data-label="hello">
+      <div class="hero-copy">
         <h1 class="rise">I build AI that runs on <span class="gold">your</span> machine.</h1>
         <p class="hero-sub rise rise-2">I'm Omar, a 10th-grade student. Since October I've been writing <strong>Last AI</strong>: a studio, an engine and a downloader, all in Rust, all offline.</p>
         <div class="hero-links rise rise-3">
@@ -48,17 +49,14 @@
         <span class="mark-art" data-ascii="mark" data-cols="120"><img class="on-dark" src="assets/pfp.png" alt="" width="360" height="360"><img class="on-light" src="assets/pfp-inverted.png" alt="" width="360" height="360"></span>
       </div>
     </section>
-   </div>
-  </div>
 
   <section class="sect wrap" id="log">
-   <div class="pin">
     <div class="sect-head" data-rv>
       <h2>Eight weeks, in commits.</h2>
       <p>Every square is a day across the four projects and their sites, counted from git. Brighter means more commits.</p>
     </div>
     <div class="log" data-rv>
-      <div class="heat-wrap" data-corners>
+      <div class="heat-wrap">
         <ol class="heat" aria-label="Commits per day from 10 October to 30 November 2026">
           <li class="d pre" aria-hidden="true"></li>
           <li class="d pre" aria-hidden="true"></li>
@@ -132,7 +130,6 @@
         <li style="--at:42"><time datetime="2026-11-21">21 Nov</time><p>Binaries and folders renamed to <code>lai</code>.</p></li>
       </ol>
     </div>
-   </div>
   </section>
 
   <section class="sect wrap" id="work">
@@ -140,7 +137,7 @@
       <h2>What I'm building.</h2>
       <p>One app, and three tools it needed that also work on their own.</p>
     </div>
-    <article class="flag" data-corners>
+    <article class="flag" data-rv>
       <div class="flag-text">
         <div class="flag-id"><img class="on-dark" src="assets/lastai/lastai-mark.webp" alt="" width="56" height="56"><img class="on-light" src="assets/lastai/lastai-mark-light.webp" alt="" width="56" height="56"><div><h3>Last AI</h3><span class="state"><b>alpha</b> 0.1.0-alpha.3</span></div></div>
         <p>An AI studio for one computer. It finds models that fit your hardware, runs them, and gives your goals to departments: a lead that plans and checks, and workers that each do one step.</p>
@@ -152,23 +149,23 @@
         </div>
         <div class="links"><a href="/LastSoft/">Site</a><a href="/LastSoft/docs/lastai.html">Docs</a><a href="https://github.com/TheSyrianDev/LastAI">Source</a></div>
       </div>
-      <figure class="flag-team">
+      <figure class="flag-team" data-par="0.07">
         <img class="on-dark" src="assets/lastai/lastai-team.webp" alt="A lead ball handing step cards to four worker balls, each holding a tool." width="1200" height="562" loading="lazy"><img class="on-light" src="assets/lastai/lastai-team-light.webp" alt="" width="1200" height="562" loading="lazy">
         <figcaption>A department: the lead plans and checks, each worker takes one step.</figcaption>
       </figure>
     </article>
     <div class="tools">
-      <article class="tool" data-corners>
+      <article class="tool" data-rv>
         <div class="tool-head"><h3><a href="projects.html#lastengine">LastEngine</a></h3><span class="state"><b>v0.1.0</b> · in development</span></div>
         <p>An inference engine in Rust and CUDA for mixture-of-experts models on small GPUs.</p>
         <p class="stat"><b>817</b> vs 336 tok/s prefill against llama.cpp, RTX 3050 4 GB</p>
       </article>
-      <article class="tool" data-corners>
+      <article class="tool" data-rv>
         <div class="tool-head"><h3><a href="projects.html#lastharness">LastHarness</a></h3><span class="state"><b>alpha</b></span></div>
         <p>The agent harness on its own: departments of workers, against any OpenAI-compatible server.</p>
         <p class="stat"><b>18</b> crates, terminal and desktop app</p>
       </article>
-      <article class="tool" data-corners>
+      <article class="tool" data-rv>
         <div class="tool-head"><h3><a href="projects.html#model-downloader">Model-Downloader</a></h3><span class="state"><b>beta</b> · 0.4.0-rc.1</span></div>
         <p>Resumable, verified downloads from Hugging Face and ModelScope. Never switches source behind your back.</p>
         <p class="stat"><b>sha256</b> checked, <code>mdl</code></p>
@@ -207,12 +204,11 @@
       <a class="mail" href="mailto:omarbarood64@gmail.com">omarbarood64@gmail.com</a>
       <p>Email is fastest. For a bug or an idea about a project, open an issue on its repository.</p>
     </div>
-    <div class="planet" data-rv data-ascii="planet" data-cols="58" aria-hidden="true"></div>
+    <div class="planet" data-rv data-par="0.12" data-ascii="planet" data-cols="58" aria-hidden="true"></div>
     </div>
   </section>
 </main>
 
-<div class="sky" data-ascii="sky" aria-hidden="true"></div>
 <footer class="foot wrap">
   <span>Omar Barood, 2026</span>
   <small class="credit">Night sky: <a href="https://www.eso.org/public/images/eso0932a/">ESO/S. Brunier</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Day sky: <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky">Poly Haven</a>, CC0.</small>

@@ -7,8 +7,7 @@
      pointer moves its sun.
    - [data-ascii="sky"]: a strip of drifting character stars, with the odd
      shooting star.
-   - .sect: a mono rule with the section's name across its top.
-   - [data-corners]: + marks on the four corners of a card.
+   - .sect: a small quiet marker (number and name) beside the section.
    Every canvas runs only while it is on screen. Reduced motion draws once. */
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -298,45 +297,20 @@
     }, 20);
   };
 
-  /* ---------- section rules ---------- */
-  const rule = (sect) => {
+  /* ---------- section markers ----------
+     A small quiet label beside the content: its number and name. */
+  const marker = (sect, i) => {
     const el = document.createElement("div");
-    el.className = "ascii-rule"; el.setAttribute("aria-hidden", "true");
+    el.className = "sect-mark"; el.setAttribute("aria-hidden", "true");
+    el.innerHTML = `<b>${String(i + 2).padStart(2, "0")}</b><span>${sect.dataset.rule || sect.id || ""}</span>`;
     sect.prepend(el);
-    const name = sect.dataset.rule || sect.id || "";
-    const right = sect.dataset.ruleEnd || "";
-    const head = document.createElement("span"), fill = document.createElement("span"), tail = document.createElement("span");
-    head.textContent = `+-- ${name} `; fill.className = "ascii-fill"; tail.textContent = ` ${right ? right + " " : ""}--+`;
-    const base = "-".repeat(400);
-    fill.textContent = base;
-    el.append(head, fill, tail);
-    if (reduce) return;
-    // a short glitch now and then: a few characters flip and settle back
-    const glitch = () => {
-      const chars = [...base], n = Math.max(8, Math.floor(fill.clientWidth / 7.2));
-      for (let k = 0; k < 4; k++) chars[(Math.random() * n) | 0] = pick("=~*+#");
-      fill.textContent = chars.join("");
-      setTimeout(() => (fill.textContent = base), 140);
-      setTimeout(glitch, 2500 + Math.random() * 6000);
-    };
-    setTimeout(glitch, 1500 + Math.random() * 4000);
-  };
-
-  /* ---------- card corners ---------- */
-  const corners = (el) => {
-    for (const c of ["tl", "tr", "bl", "br"]) {
-      const s = document.createElement("span");
-      s.className = `cn cn-${c}`; s.setAttribute("aria-hidden", "true"); s.textContent = "+";
-      el.append(s);
-    }
   };
 
   const run = () => {
     document.querySelectorAll('[data-ascii="mark"]').forEach(mark);
     document.querySelectorAll('[data-ascii="planet"]').forEach(planet);
     document.querySelectorAll('[data-ascii="sky"]').forEach(sky);
-    document.querySelectorAll(".sect").forEach(rule);
-    document.querySelectorAll("[data-corners]").forEach(corners);
+    document.querySelectorAll(".sect").forEach(marker);
   };
   document.fonts && document.fonts.ready ? document.fonts.ready.then(run) : run();
 })();

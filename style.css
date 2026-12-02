@@ -82,36 +82,6 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
 .top-nav a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--gold); }
 
 /* ---------- hero ---------- */
-.stage { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(60rem 30rem at 82% 40%, rgba(227, 178, 79, 0.13), transparent 70%), radial-gradient(40rem 24rem at 5% 0%, rgba(227, 178, 79, 0.05), transparent 70%); }
-.stage::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.8; background:
-    radial-gradient(2.5px 2.5px at 44% 24%,rgba(227,178,79,0.5),transparent),
-    radial-gradient(1.5px 1.5px at 9% 14%,rgba(227,178,79,0.65),transparent),
-    radial-gradient(2.5px 2.5px at 49% 79%,rgba(227,178,79,0.35),transparent),
-    radial-gradient(2px 2px at 30% 9%,rgba(227,178,79,0.35),transparent),
-    radial-gradient(1.5px 1.5px at 56% 13%,rgba(227,178,79,0.35),transparent),
-    radial-gradient(2.5px 2.5px at 73% 59%,rgba(227,178,79,0.35),transparent),
-    radial-gradient(2.5px 2.5px at 18% 33%,rgba(227,178,79,0.65),transparent),
-    radial-gradient(2.5px 2.5px at 77% 12%,rgba(227,178,79,0.65),transparent),
-    radial-gradient(1.5px 1.5px at 53% 11%,rgba(227,178,79,0.35),transparent),
-    radial-gradient(2px 2px at 74% 22%,rgba(227,178,79,0.5),transparent),
-    radial-gradient(2.5px 2.5px at 21% 74%,rgba(227,178,79,0.35),transparent),
-    radial-gradient(1.5px 1.5px at 42% 76%,rgba(227,178,79,0.65),transparent),
-    radial-gradient(2.5px 2.5px at 16% 79%,rgba(227,178,79,0.65),transparent),
-    radial-gradient(2.5px 2.5px at 27% 52%,rgba(227,178,79,0.35),transparent),
-    radial-gradient(1.5px 1.5px at 94% 13%,rgba(227,178,79,0.65),transparent),
-    radial-gradient(2.5px 2.5px at 82% 31%,rgba(227,178,79,0.5),transparent),
-    radial-gradient(2px 2px at 71% 59%,rgba(227,178,79,0.5),transparent),
-    radial-gradient(2px 2px at 77% 63%,rgba(227,178,79,0.5),transparent),
-    radial-gradient(1.5px 1.5px at 34% 28%,rgba(227,178,79,0.65),transparent),
-    radial-gradient(2.5px 2.5px at 13% 78%,rgba(227,178,79,0.5),transparent),
-    radial-gradient(2px 2px at 66% 48%,rgba(227,178,79,0.65),transparent),
-    radial-gradient(1.5px 1.5px at 39% 82%,rgba(227,178,79,0.35),transparent),
-    radial-gradient(2px 2px at 68% 58%,rgba(227,178,79,0.35),transparent),
-    radial-gradient(1.5px 1.5px at 22% 67%,rgba(227,178,79,0.5),transparent),
-    radial-gradient(2.5px 2.5px at 88% 14%,rgba(227,178,79,0.65),transparent),
-    radial-gradient(2px 2px at 43% 48%,rgba(227,178,79,0.65),transparent); transition: opacity 600ms; }
-.stage.fx-on::after { opacity: 0; }
-#fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
 .hero { padding-block: var(--s-4xl) var(--s-3xl); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2xl); align-items: center; }
 .hero h1 { font-size: var(--text-hero); font-weight: 700; letter-spacing: -0.045em; line-height: 0.92; }
 .hero h1 .gold { color: var(--gold); }
@@ -271,7 +241,6 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
 @media (max-width: 640px) {
   .hero { grid-template-columns: minmax(0, 1fr); padding-block: var(--s-2xl); gap: var(--s-lg); }
   .mark { order: -1; width: 8rem; }
-  .stage { background: radial-gradient(30rem 20rem at 50% 12%, rgba(227, 178, 79, 0.14), transparent 70%); }
   .top-nav { gap: var(--s-md); }
   .top-nav .wide { display: none; }
   .who span { display: none; }
@@ -319,7 +288,6 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
   --gold-2: #8a5c04;
   --gold-dim: #d2b16c;
 }
-:root[data-theme="light"] .stage { background: radial-gradient(60rem 30rem at 82% 40%, rgba(214, 160, 50, 0.2), transparent 70%), radial-gradient(40rem 24rem at 5% 0%, rgba(214, 160, 50, 0.12), transparent 70%); }
 :root[data-theme="light"] .mark-art { filter: drop-shadow(0 10px 24px rgba(120, 84, 20, 0.16)); }
 :root[data-theme="light"] .sign { filter: drop-shadow(0 8px 18px rgba(120, 84, 20, 0.14)); }
 :root[data-theme="light"] .sect::before { background: radial-gradient(ellipse 30rem 9rem at 22% 0%, rgba(214, 160, 50, 0.12), transparent); }
@@ -332,7 +300,6 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
 :root[data-theme="light"] .flag { background: radial-gradient(34rem 18rem at 100% 100%, rgba(150, 165, 100, 0.16), transparent 70%), linear-gradient(160deg, #f8f4ea, #efe8d9); }
 :root[data-theme="light"] .tool { background: linear-gradient(170deg, #f8f4ea, #efe8d9); }
 @media (max-width: 640px) {
-  :root[data-theme="light"] .stage { background: radial-gradient(30rem 20rem at 50% 12%, rgba(214, 160, 50, 0.2), transparent 70%); }
 }
 .heat-key .k0 { background: var(--bg-3); }
 .heat-key .k1 { background: #3b3020; }
@@ -404,13 +371,6 @@ body {
     var(--bg);
 
 }
-.stage {
-  background:
-    radial-gradient(40rem 26rem at 78% 42%, var(--neb-3), transparent 70%),
-    radial-gradient(46rem 30rem at 92% 10%, var(--neb-1), transparent 70%),
-    radial-gradient(36rem 22rem at 30% 90%, var(--neb-2), transparent 70%),
-    radial-gradient(30rem 18rem at 60% 70%, var(--neb-4), transparent 70%);
-}
 /* headings in plain ink; the one gold word stays solid gold */
 .hero h1 .gold { background: none; color: var(--gold); -webkit-text-fill-color: currentColor; }
 .sect::before { display: none; }
@@ -443,24 +403,13 @@ body {
 .hud-tag { color: var(--gold); }
 .hud-tag::before { content: "["; color: var(--ink-3); } .hud-tag::after { content: "]"; color: var(--ink-3); }
 
-.ascii-rule {
-  position: absolute; left: var(--pad, 0); right: var(--pad, 0); top: -0.6em; display: flex; overflow: hidden; white-space: pre;
-  font: 500 0.75rem/1.2 var(--font-mono); color: var(--ink-3); pointer-events: none;
-  background: linear-gradient(90deg, var(--gold), var(--ink-3) 30%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
 .sect { border-top-color: transparent; }
-.ascii-fill { flex: 1; min-width: 0; overflow: hidden; }
 
 [data-corners] { position: relative; }
-.cn { position: absolute; font: 500 0.8rem/1 var(--font-mono); color: var(--gold); pointer-events: none; opacity: 0.8; }
-.cn-tl { top: -0.45rem; left: -0.3rem; } .cn-tr { top: -0.45rem; right: -0.3rem; color: var(--ink-3); }
-.cn-bl { bottom: -0.45rem; left: -0.3rem; color: var(--ink-3); } .cn-br { bottom: -0.45rem; right: -0.3rem; }
 
 .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-2xl); align-items: center; }
 .planet { width: 100%; }
 .contact-grid .mail { font-size: clamp(1.35rem, 0.9rem + 1.7vw, 2.3rem); overflow-wrap: anywhere; }
-.sky { height: 7rem; width: 100%; mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
 @media (max-width: 860px) {
   .contact-grid { grid-template-columns: minmax(0, 1fr); }
   .planet { max-width: 26rem; }
@@ -471,7 +420,6 @@ body {
 .who-name { font-weight: 600; }
 @media (max-width: 420px) { .who-name { display: none; } }
 /* the hero sky is painted by fx.js; underneath it, a deep space base for the first frame */
-#fx { -webkit-mask-image: linear-gradient(#000 50%, transparent 97%); mask-image: linear-gradient(#000 50%, transparent 97%); }
 /* the day sky is busier than the cream page: lift the hero copy off it */
 :root[data-theme="light"] .hero-sub, :root[data-theme="light"] .hud { color: var(--ink); text-shadow: 0 0 12px rgba(255, 255, 255, 0.85); }
 .foot .credit { color: var(--ink-3); font-size: var(--text-xs, 0.75rem); }
@@ -479,91 +427,107 @@ body {
 /* top bar: clear over the hero, frosted glass once the page scrolls.
    It overlaps the first section by its own height, so the hero shows behind it. */
 .top { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: transparent; margin-bottom: calc(-3.75rem - 1px); transition: background-color 250ms ease, border-color 250ms ease, backdrop-filter 250ms ease; }
-main#main { padding-top: calc(3.75rem + 1px); }
-.stage { margin-top: calc(-3.75rem - 1px); padding-top: calc(3.75rem + 1px); }
 :root[data-scrolled] .top { background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); border-bottom-color: var(--rule); }
 :root[data-theme="light"]:not([data-scrolled]) .top-nav a, :root[data-theme="light"]:not([data-scrolled]) .who { color: var(--ink); text-shadow: 0 0 10px rgba(255, 255, 255, 0.9), 0 0 2px rgba(255, 255, 255, 0.8); }
 :root[data-theme="light"]:not([data-scrolled]) .who span { color: var(--ink-2); }
 
+
 /* =====================================================================
-   Scroll story. --p is a 0..1 progress that each [data-story] element owns.
-   Chrome/Safari: a scroll-driven animation (view timeline) writes it.
-   Elsewhere: story.js writes it. Reduced motion, or no script: --p stays 1
-   and nothing below applies, so the page is static and fully visible.
+   One continuous world.
+   The sky is a fixed backdrop (fx.js) and the page sits straight on it:
+   no boxes, no rules. Soft scrims keep text readable; markers are quiet.
    ===================================================================== */
-@property --p { syntax: "<number>"; inherits: true; initial-value: 1; }
-@keyframes story-p { from { --p: 0; } to { --p: 1; } }
-@keyframes story-in { from { opacity: 0; translate: 0 2rem; } to { opacity: 1; translate: 0 0; } }
+:root { --sect-pad: clamp(4.5rem, 12vh, 8.5rem); --scrim: 66%; }
+:root[data-theme="light"] { --scrim: 72%; }
+body { background: var(--bg); }
 
-/* pinned layout: a tall runway holds a sticky, screen-high stage */
-:root.story-on .stage[data-story] { min-height: calc(100svh + 80vh); overflow: clip; }
-:root.story-on .stage .pin { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; overflow: clip; isolation: isolate; }
-:root.story-on .stage { padding-top: 0; }
-:root.story-on .stage .pin { box-sizing: border-box; padding-top: calc(3.75rem + 1px); }
-:root.story-on .stage .hero { position: relative; z-index: 1; padding-block: var(--s-2xl); width: min(100% - 2 * var(--gutter), var(--page)); }
-:root.story-on .stage .pin::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--bg); opacity: 0; }
-:root.story-on .stage .hud { position: absolute; }
-@media (min-width: 861px) and (min-height: 600px) {
-  :root.story-on #log[data-story] { padding-block: 0; min-height: calc(100svh + 140vh); }
-  :root.story-on #log .pin { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; padding-top: 4rem; }
+.world { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+#fx { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+@supports (height: 100lvh) { #fx { height: 100lvh; } }
+.world .hud { opacity: clamp(0, calc(1 - var(--sp, 0) * 7), 1); position: absolute; left: auto; right: var(--gutter); bottom: 1.1rem; z-index: 1; color: var(--ink-2); text-shadow: 0 0 8px color-mix(in srgb, var(--bg) 80%, transparent); }
+:root[data-theme="light"] .world .hud { color: var(--ink-2); }
+
+/* the top bar is clear over the sky and frosts once the page moves */
+.top { margin-bottom: calc(-3.75rem - 1px); }
+
+/* hero: fills the first screen; the copy lags and fades, the monogram flies to the logo */
+.hero { position: relative; isolation: isolate; min-height: 100svh; padding-block: 6.5rem 4.5rem; }
+.hero::before, .sect::before, .page-head::before, .foot::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; display: block;
+  inset: -8% -14vw; height: auto; width: auto;
+  background: radial-gradient(ellipse 58% 52% at 36% 50%, color-mix(in srgb, var(--bg) var(--scrim), transparent), transparent 74%);
+}
+.hero::before { background: radial-gradient(ellipse 55% 50% at 30% 52%, color-mix(in srgb, var(--bg) 30%, transparent), transparent 72%); }
+:root[data-theme="light"] .hero::before { background: radial-gradient(ellipse 55% 50% at 30% 52%, color-mix(in srgb, var(--bg) 46%, transparent), transparent 74%); }
+.page-head::before { inset: -6rem -14vw -2rem; }
+.foot::before { inset: -3rem -14vw 0; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 78%, transparent)); }
+.hero-copy { will-change: transform, opacity; }
+
+.fly { position: fixed; left: 0; top: 0; z-index: 7; pointer-events: none; transform-origin: 0 0; will-change: transform; animation: fly-in 1000ms 120ms var(--ease) both; }
+@keyframes fly-in { from { opacity: 0; } }
+.fly .mark-art { position: absolute; inset: 0; }
+.fly .mark-art[data-live] img { opacity: clamp(0, calc((var(--e, 0) - 0.35) * 5), 1); transition: none; }
+.fly .ascii-canvas { opacity: clamp(0, calc(1 - (var(--e, 0) - 0.35) * 5), 1); }
+.has-fly .who img { opacity: 0; }
+
+/* sections: no hard edges, no rules, generous air */
+.sect { position: relative; isolation: isolate; border: 0; padding-block: var(--sect-pad); }
+.foot { position: relative; isolation: isolate; border-top: 0; }
+.sect-head { display: grid; gap: var(--s-md); justify-content: start; margin-bottom: clamp(2.5rem, 7vh, 4.5rem); }
+.sect-head h2 { font-size: clamp(2.3rem, 1.4rem + 3.4vw, 4rem); max-width: 18ch; letter-spacing: -0.035em; }
+.sect-head p { max-width: 46ch; }
+
+/* quiet markers: number and name, beside the content */
+.sect-mark { display: flex; align-items: center; gap: 0.7em; margin-bottom: var(--s-lg); font: 500 var(--text-xs)/1 var(--font-mono); letter-spacing: 0.08em; text-transform: lowercase; color: var(--ink-2); text-shadow: 0 0 10px color-mix(in srgb, var(--bg) 85%, transparent); }
+.sect-mark b { color: var(--gold); font-weight: 500; }
+.sect-mark span::before { content: ""; display: inline-block; width: 1.4rem; height: 1px; margin-right: 0.7em; vertical-align: middle; background: currentColor; opacity: 0.6; }
+@media (min-width: 1280px) {
+  .sect-mark { position: absolute; left: -3.6rem; top: calc(var(--sect-pad) + 0.9rem); margin: 0; flex-direction: column; align-items: flex-start; gap: 0.8em; writing-mode: vertical-rl; }
+  .sect-mark span::before { display: none; }
 }
 
-/* progress -> look */
-:root.story-on {
-  --hp: var(--p);
-}
-:root.story-on .stage {
-  --lift: clamp(0, calc(1.2 - var(--p) * 2), 1);
-}
-:root.story-on .stage .hero > div:first-child { opacity: var(--lift); translate: 0 calc(var(--p) * -16vh); }
-:root.story-on .stage .mark { opacity: clamp(0, calc(1.2 - var(--p) * 2.1), 1); translate: 0 calc(var(--p) * -6vh); }
-:root.story-on .stage #fx { scale: calc(1 + var(--p) * 0.22); }
-:root.story-on .stage .hud { opacity: clamp(0, calc(1 - var(--p) * 2.5), 1); }
-:root.story-on .stage .pin::after { opacity: clamp(0, calc((var(--p) - 0.55) * 2.2), 1); }
+/* the cards lose their boxes */
+:root .flag, :root .tool, :root[data-theme] .flag, :root[data-theme] .tool { background: none; border: 0; border-radius: 0; padding: 0; }
+:root .flag::before { display: none; }
+.flag { gap: var(--s-2xl) clamp(2rem, 6vw, 5rem); }
+.flag-team img { -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 55%, transparent 100%); }
+.tools { gap: clamp(2rem, 4vw, 3.5rem); margin-top: clamp(3.5rem, 9vh, 6rem); }
+.tool { gap: var(--s-sm); }
+:root .tool::before { position: static; display: block; width: 1.75rem; height: 1px; padding: 0; margin-bottom: var(--s-sm); background: var(--gold); border-radius: 0; }
+.tool:hover { border: 0; }
+.tool .stat { background: color-mix(in srgb, var(--bg-3) 50%, transparent); }
+.nums { border-block: 0; padding-block: var(--s-xs); }
+.side li { border-top: 0; }
+.chips li { border-color: color-mix(in srgb, var(--ink) 20%, transparent); }
+.proj { border-top: 0; }
+.points li { border-top-color: color-mix(in srgb, var(--rule-2) 55%, transparent); }
+.flag p, .tool p, .prose, .sect-head p, .marks p, .contact p { text-shadow: 0 0 14px color-mix(in srgb, var(--bg) 70%, transparent); }
+.prose p:first-child { font-size: clamp(1.3rem, 1rem + 1vw, 1.75rem); }
 
-/* the log: squares fill day by day, the timeline lights as the heat reaches its date */
-:root.story-on #log .heat .d:not(.pre) {
-  --t: clamp(0, calc((var(--p) * 70 - var(--i, 0)) / 5), 1);
-  animation: none; opacity: var(--t); scale: calc(0.4 + var(--t) * 0.6);
-}
-:root.story-on #log .marks li {
-  --t: clamp(0, calc((var(--p) * 70 - var(--at, 0)) / 4), 1);
-  opacity: calc(0.22 + var(--t) * 0.78); translate: calc((1 - var(--t)) * -0.6rem) 0;
-}
-:root.story-on #log .marks li::before { scale: calc(0.6 + var(--t) * 0.4); }
-:root.story-on #log .marks li.big::before { opacity: var(--t); }
-:root.story-on #log .heat-total, :root.story-on #log .heat-key { opacity: calc(0.25 + clamp(0, calc((var(--p) - 0.55) * 3), 1) * 0.75); }
+/* progress line, ticks, section label */
+.rail { position: fixed; left: 0.9rem; top: 5.25rem; bottom: 2.25rem; width: 1px; z-index: 4; pointer-events: none; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.rail-fill { position: absolute; inset: 0; background: var(--gold); transform: scaleY(0); transform-origin: 50% 0; }
+.tick { position: absolute; left: -3px; width: 7px; height: 1px; background: color-mix(in srgb, var(--ink) 45%, transparent); transition: width 400ms var(--ease), background-color 400ms var(--ease); }
+.tick.past { background: var(--gold); }
+.tick.on { width: 13px; background: var(--gold); height: 2px; margin-top: -0.5px; }
+.flabel { position: fixed; left: 1.6rem; bottom: 1rem; z-index: 4; pointer-events: none; display: grid; padding: 0.4rem 0.75rem; border-radius: 999px; background: color-mix(in srgb, var(--bg) 62%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font: 500 var(--text-xs)/1 var(--font-mono); letter-spacing: 0.08em; color: var(--ink); }
+.fl { grid-area: 1 / 1; opacity: 0; filter: blur(3px); transition: opacity 600ms var(--ease), filter 600ms var(--ease); white-space: nowrap; }
+.fl.on { opacity: 1; filter: none; }
+.fl em { font-style: normal; color: var(--gold); margin-right: 0.7em; }
+@media (max-width: 640px) { .rail { left: 0.3rem; top: 4.5rem; } .world .hud { display: none; } .hero { padding-block: 5.5rem 3rem; } }
 
-/* work: the flagship card settles, the three tools fly in */
-:root.story-on #work .flag { --t: clamp(0, calc(var(--p) * 2.4), 1); opacity: var(--t); translate: 0 calc((1 - var(--t)) * 4rem); scale: calc(0.95 + var(--t) * 0.05); }
-:root.story-on #work .flag-team img { scale: calc(0.9 + var(--t) * 0.1); }
-:root.story-on #work .tool { --k: 0; --t: clamp(0, calc((var(--p) - 0.3 - var(--k) * 0.12) * 3.2), 1); opacity: var(--t); translate: calc((1 - var(--t)) * (var(--k) - 1) * -3rem) calc((1 - var(--t)) * 3rem); rotate: calc((1 - var(--t)) * (var(--k) - 1) * -2deg); }
-:root.story-on #work .tool:nth-child(2) { --k: 1; }
-:root.story-on #work .tool:nth-child(3) { --k: 2; }
-
-/* plain reveals */
-:root.story-on.js-story [data-rv] { opacity: 0; translate: 0 2rem; transition: opacity 700ms var(--ease), translate 700ms var(--ease); }
-:root.story-on.js-story [data-rv].in { opacity: 1; translate: 0 0; }
-
-/* native binding: view timelines drive --p and the reveals */
-@supports (animation-timeline: view()) {
-  :root.story-on:not(.js-story) [data-story] { animation: story-p linear both; animation-timeline: view(); }
-  :root.story-on:not(.js-story) .stage[data-story] { animation-range: cover 100vh cover calc(100% - 100vh); }
-  :root.story-on:not(.js-story) #log[data-story] { animation-range: cover 5% cover 70%; }
-  :root.story-on:not(.js-story) #work[data-story] { animation-range: cover 8% cover 60%; }
-  :root.story-on:not(.js-story) [data-rv] { animation: story-in linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
-}
-@media (min-width: 861px) and (min-height: 600px) {
-  @supports (animation-timeline: view()) {
-    :root.story-on:not(.js-story) #log[data-story] { animation-range: cover 100vh cover calc(100% - 100vh); }
-  }
-}
-/* the log rises over the last stretch of the pinned hero, so there is no empty screen between them */
-:root.story-on #log[data-story] { margin-top: -75vh; position: relative; z-index: 5; }
-@media (min-width: 861px) and (min-height: 600px) { :root.story-on #log .pin { align-content: start; padding-top: 8rem; } }
-
-/* seamless flow: ordinary-length sections; blocks ease in once as they enter. No pinning, no scroll runway. */
-:root.flow-on [data-rv] { opacity: 0; translate: 0 1.5rem; transition: opacity 800ms var(--ease), translate 800ms var(--ease); }
+/* reveals: content rises into place once */
+:root.flow-on [data-rv] { opacity: 0; translate: 0 2.6rem; transition: opacity 1100ms var(--ease), translate 1100ms var(--ease); }
 :root.flow-on [data-rv].in { opacity: 1; translate: 0 0; }
-:root.flow-on .proj[data-rv], :root.flow-on .tool[data-rv] { transition-delay: 40ms; }
-@media (prefers-reduced-motion: reduce) { :root.flow-on [data-rv] { opacity: 1; translate: 0 0; transition: none; } }
+:root.flow-on .tool:nth-child(2)[data-rv] { transition-delay: 110ms; }
+:root.flow-on .tool:nth-child(3)[data-rv] { transition-delay: 220ms; }
+:root.flow-on .heat .d:not(.pre) { animation-play-state: paused; }
+:root.flow-on .log.in .heat .d:not(.pre) { animation-play-state: running; }
+:root.flow-on .marks li { opacity: 0; translate: 0 0.8rem; transition: opacity 800ms var(--ease), translate 800ms var(--ease); transition-delay: calc(var(--at, 0) * 12ms + 350ms); }
+:root.flow-on .log.in .marks li { opacity: 1; translate: 0 0; }
+@media (prefers-reduced-motion: reduce) {
+  .fl, .tick { transition: none; }
+  :root.flow-on [data-rv], :root.flow-on .marks li { opacity: 1; translate: 0 0; transition: none; }
+}
+:root[data-theme="light"] .top::before { content: ""; position: absolute; inset: 0 0 -1.5rem; z-index: -1; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--bg) 70%, transparent), transparent); }
+:root[data-theme="light"] .top { isolation: isolate; }

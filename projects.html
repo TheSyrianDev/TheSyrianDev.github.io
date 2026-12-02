@@ -30,13 +30,15 @@
   </div>
 </header>
 
+<div class="world" aria-hidden="true"><canvas id="fx"></canvas></div>
+
 <main id="main">
-  <section class="page-head wrap">
+  <section class="page-head wrap" id="top" data-label="projects">
     <h1 class="rise">One app, and the tools it needed.</h1>
     <p class="rise rise-2">Everything here is written in Rust, runs offline, and is open on GitHub. Each part works without the others.</p>
   </section>
 
-  <section class="sect wrap" id="all">
+  <section class="sect wrap" id="all" data-label="work">
     <article data-rv class="proj" id="last-ai">
       <div class="proj-id"><span class="state"><b>alpha</b> 0.1.0-alpha.3</span><h3>Last AI</h3></div>
       <div class="proj-body">
@@ -107,9 +109,9 @@ lai-gui</p>
   </section>
 </main>
 
-<div class="sky" data-ascii="sky" aria-hidden="true"></div>
 <footer class="foot wrap">
   <span>Omar Barood, 2026</span>
+  <small class="credit">Night sky: <a href="https://www.eso.org/public/images/eso0932a/">ESO/S. Brunier</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Day sky: <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky">Poly Haven</a>, CC0.</small>
   <nav aria-label="Footer">
     <a href="projects.html">Projects</a>
     <a href="/LastSoft/">Last AI</a>
@@ -118,6 +120,7 @@ lai-gui</p>
 </footer>
 <script src="story.js" defer></script>
 <script src="theme.js" defer></script>
+<script src="fx.js" defer></script>
 <script src="ascii.js" defer></script>
 </body>
 </html>
