@@ -482,3 +482,5 @@ body {
 #fx { -webkit-mask-image: linear-gradient(#000 50%, transparent 97%); mask-image: linear-gradient(#000 50%, transparent 97%); }
 /* the day sky is busier than the cream page: lift the hero copy off it */
 :root[data-theme="light"] .hero-sub, :root[data-theme="light"] .hud { color: var(--ink); text-shadow: 0 0 12px rgba(255, 255, 255, 0.85); }
+.foot .credit { color: var(--ink-3); font-size: var(--text-xs, 0.75rem); }
+.foot .credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
