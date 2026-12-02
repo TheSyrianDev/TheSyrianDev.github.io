@@ -144,7 +144,7 @@
       // the scan: a bright scrambling edge crosses the picture from top left to
       // bottom right, leaving characters behind that fade back into the picture
       if (t > nextSweep) { sweep = 0; nextSweep = t + 5000 + Math.random() * 1500; }
-      if (sweep >= 0) { sweep += dt * 0.85; if (sweep > 1.7) sweep = -1; }
+      if (sweep >= 0) { sweep += dt * 1.3; if (sweep > 1.5) sweep = -1; }
       const front = sweep - 0.35;
       const px = ptr.x * COLS, py = ptr.y * ROWS, R = COLS * 0.14;
       const hot = [];
@@ -152,9 +152,10 @@
         const diag = (c.x / COLS + c.y / ROWS) / 2;
         const d = sweep >= 0 ? diag - front : 9;
         c.flash = d > -0.035 && d < 0.02 ? 1 - Math.abs(d + 0.0075) / 0.0275 : 0;
-        const tail = d <= 0 && d > -0.3 ? 1 + d / 0.3 : 0;
+        const tail = d <= 0 && d > -0.07 ? 1 + d / 0.07 : 0;
         const near = ptr.on ? Math.min(1, Math.max(0, 1 - Math.hypot(c.x - px, (c.y - py) * 1.8) / R) * 1.6) : 0;
-        c.hot = Math.max(c.hot - dt * 0.9, near, tail, c.flash);
+        c.ph = Math.max((c.ph || 0) - dt * 0.9, near);   // the pointer trail lingers, the scan does not
+        c.hot = Math.max(c.ph, tail, c.flash);
         if (c.hot > 0.02) hot.push(c);
         else c.tmp = null;
       }
