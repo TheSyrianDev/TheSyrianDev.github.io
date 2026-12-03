@@ -308,7 +308,7 @@
         const X = ((x + 0.5) / S) * 2 - 1, Y = ((y + 0.5) / S) * 2 - 1, r2 = X * X + Y * Y, o = (y * S + x) * 4;
         if (r2 >= 1) { p[o + 3] = 0; continue; }
         const Z = Math.sqrt(1 - r2);
-        const lat = Math.asin(Math.max(-1, Math.min(1, -Y))), lon = Math.atan2(X, Z) + d.turn;
+        const lat = Math.asin(Math.max(-1, Math.min(1, -Y))), lon = Math.atan2(X, Z) + d.turn + 0.25;   // spin nudge
         const tx = (((lon / (Math.PI * 2)) % 1) + 1) % 1 * sk.w, ty = (0.5 - lat / Math.PI) * (sk.h - 1);
         const x0 = Math.floor(tx) % sk.w, fx = tx - Math.floor(tx), y0 = Math.min(sk.h - 2, Math.floor(ty)), fy = ty - y0, x1 = (x0 + 1) % sk.w;
         const a0 = (y0 * sk.w + x0) * 4, a1 = (y0 * sk.w + x1) * 4, b0 = ((y0 + 1) * sk.w + x0) * 4, b1 = ((y0 + 1) * sk.w + x1) * 4;
@@ -316,7 +316,8 @@
         const g = (sd[a0 + 1] * (1 - fx) + sd[a1 + 1] * fx) * (1 - fy) + (sd[b0 + 1] * (1 - fx) + sd[b1 + 1] * fx) * fy;
         const b = (sd[a0 + 2] * (1 - fx) + sd[a1 + 2] * fx) * (1 - fy) + (sd[b0 + 2] * (1 - fx) + sd[b1 + 2] * fx) * fy;
         const lit = Math.max(0, X * L[0] + Y * L[1] + Z * L[2]);
-        const sh = (0.05 + 0.95 * Math.pow(lit, 0.85)) * (0.62 + 0.38 * Math.pow(Z, 0.5));
+        const spec = Math.pow(Math.max(0, 2 * lit * Z - L[2]), 18) * 0.32;   // moon specular nudge
+        const sh = Math.min(1.15, (0.05 + 0.95 * Math.pow(lit, 0.85)) * (0.62 + 0.38 * Math.pow(Z, 0.5)) + spec);
         const edge = 1 - Math.min(1, Math.max(0, (Math.sqrt(r2) - 0.94) / 0.06));
         p[o] = r * sh; p[o + 1] = g * sh; p[o + 2] = b * sh; p[o + 3] = edge * 255;
       }

@@ -203,6 +203,9 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
 
 /* ---------- principles (projects page) ---------- */
 .rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-xl); }
+.combo { display: grid; gap: var(--s-sm); max-width: 70ch; }
+.combo p { color: var(--ink-2); font-size: var(--text-md); }
+.combo b { color: var(--gold); font-weight: 600; }
 .rules h3 { font-size: var(--text-lg); margin-bottom: var(--s-xs); }
 .rules p { color: var(--ink-2); font-size: var(--text-sm); }
 
@@ -228,6 +231,9 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
     border-radius: var(--radius); padding: var(--s-lg); display: grid; gap: var(--s-lg); justify-items: start; }
 .sign { width: 7.5rem; filter: drop-shadow(0 0 4px rgba(227, 178, 79, 0.25)) drop-shadow(0 0 18px rgba(227, 178, 79, 0.18)); }
 .mail { font-family: var(--font-display); font-size: clamp(1.4rem, 0.6rem + 3.6vw, 3.2rem); font-weight: 600; letter-spacing: -0.03em; text-decoration-thickness: 2px; overflow-wrap: anywhere; }
+.copy-btn { justify-self: start; padding: 0.35rem 0.7rem; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--bg-2); color: var(--ink-2); font: 500 var(--text-xs)/1 var(--font-mono); letter-spacing: 0.08em; text-transform: lowercase; cursor: pointer; transition: color 160ms var(--ease), border-color 160ms var(--ease), background 160ms var(--ease); }
+.copy-btn:hover { color: var(--cool); border-color: var(--cool); }
+.copy-btn.done { color: var(--gold); border-color: var(--gold); }
 .contact h2 { font-size: var(--text-2xl); }
 .contact p { color: var(--ink-2); max-width: 46ch; }
 
@@ -501,6 +507,25 @@ body { background: var(--bg); }
 .side li { border-top: 0; }
 .chips li { border-color: color-mix(in srgb, var(--ink) 20%, transparent); }
 .proj { border-top: 0; }
+
+/* 3D project entrance (reel-inspired): projects tilt in on reveal */
+:root.flow-on .proj[data-rv] { transform: perspective(900px) rotateX(8deg) translateY(1.5rem); transform-origin: top center; transition: opacity 1100ms var(--ease), translate 1100ms var(--ease), transform 1100ms var(--ease); translate: 0 0; }
+:root.flow-on .proj[data-rv].in { transform: perspective(900px) rotateX(0deg) translateY(0); }
+@media (prefers-reduced-motion: reduce) { :root.flow-on .proj[data-rv], :root.flow-on .proj[data-rv].in { transform: none; } }
+
+/* crosshair markers on section heads */
+.sect-head h2, .page-head h1 { position: relative; }
+.sect-head h2::before, .sect-head h2::after,
+.page-head h1::before, .page-head h1::after {
+  content: ""; position: absolute; width: 10px; height: 10px; pointer-events: none;
+  border-color: color-mix(in srgb, var(--gold) 55%, transparent); border-style: solid; opacity: 0.7;
+}
+.sect-head h2::before, .page-head h1::before { left: -1.1rem; top: 0.2em; border-width: 1px 0 0 1px; }
+.sect-head h2::after, .page-head h1::after { right: -0.6rem; bottom: 0.2em; border-width: 0 1px 1px 0; }
+@media (max-width: 640px) {
+  .sect-head h2::before, .page-head h1::before { left: -0.7rem; }
+  .sect-head h2::after, .page-head h1::after { right: -0.2rem; }
+}
 .points li { border-top-color: color-mix(in srgb, var(--rule-2) 55%, transparent); }
 .flag p, .tool p, .prose, .sect-head p, .marks p, .contact p { text-shadow: 0 0 14px color-mix(in srgb, var(--bg) 70%, transparent); }
 .prose p:first-child { font-size: clamp(1.3rem, 1rem + 1vw, 1.75rem); }
@@ -517,14 +542,30 @@ body { background: var(--bg); }
 .fl em { font-style: normal; color: var(--gold); margin-right: 0.7em; }
 @media (max-width: 640px) { .rail { left: 0.3rem; top: 4.5rem; } .world .hud { display: none; } .hero { padding-block: 5.5rem 3rem; } }
 
-  /* reveals: content rises into place once */
-:root.flow-on [data-rv] { opacity: 0; translate: 0 2.6rem; transition: opacity 1100ms var(--ease), translate 1100ms var(--ease); }
+  /* reveals: content rises into place once, with an ink-ripple (reel 1) */
+:root.flow-on [data-rv] {
+  opacity: 0; translate: 0 2.6rem;
+  transition: opacity 1100ms var(--ease), translate 1100ms var(--ease);
+  position: relative;
+}
 :root.flow-on [data-rv].in { opacity: 1; translate: 0 0; }
+:root.flow-on [data-rv].in::after {
+  content: "";
+  position: absolute; left: 50%; top: 50%; width: 120%; aspect-ratio: 1;
+  border-radius: 50%; pointer-events: none; z-index: -1;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+  translate: -50% -50%; scale: 0.4; opacity: 0;
+  animation: ink-ripple 900ms var(--ease) both;
+}
+@keyframes ink-ripple { 0% { scale: 0.4; opacity: 0.45; } 100% { scale: 1.2; opacity: 0; } }
 
 :root.flow-on .tool:nth-child(2)[data-rv] { transition-delay: 110ms; }
 :root.flow-on .tool:nth-child(3)[data-rv] { transition-delay: 220ms; }
 :root.flow-on .heat .d:not(.pre) { animation-play-state: paused; }
 :root.flow-on .log.in .heat .d:not(.pre) { animation-play-state: running; }
+:root.flow-on .tool:nth-child(2)[data-rv].in::after { animation-delay: 110ms; }
+:root.flow-on .tool:nth-child(3)[data-rv].in::after { animation-delay: 220ms; }
+@media (prefers-reduced-motion: reduce) { :root.flow-on [data-rv].in::after { animation: none; display: none; } }
 :root.flow-on .marks li { opacity: 0; translate: 0 0.8rem; transition: opacity 800ms var(--ease), translate 800ms var(--ease); transition-delay: calc(var(--at, 0) * 12ms + 350ms); }
 :root.flow-on .log.in .marks li { opacity: 1; translate: 0 0; }
 
