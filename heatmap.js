@@ -1,10 +1,15 @@
-/* Live commit heatmap: pulls commits from the GitHub Search API and renders
-   the last 8 weeks of activity. Falls back to the static markup on failure. */
+/* Live commit heatmap: pulls authored commits for the last 8 weeks from the
+   GitHub Search API, with caching, stale-while-revalidate, and rate-limit
+   hardening. Falls back to the static markup on failure. */
 (() => {
   const USER = "TheSyrianDev";
   const WEEKS = 8;
-  const CACHE_KEY = "tsd-heat-v3";
-  const CACHE_TTL = 10 * 60 * 1000;
+  const CACHE_KEY = "tsd-heat-v4";
+  const LOCK_KEY = "tsd-heat-lock";
+  const CACHE_TTL = 15 * 60 * 1000;   // fresh for 15 min
+  const STALE_TTL = 6 * 60 * 60 * 1000; // serve stale up to 6 h
+  const LOCK_TTL = 30 * 1000;
+  const REQ_TIMEOUT = 15000;
 
   const heat = document.querySelector(".heat");
   if (!heat) return;
@@ -72,49 +77,163 @@
     heat.setAttribute("aria-label", `Commits per day from ${short(days[0])} to ${short(days[days.length - 1])}`);
   }
 
-  async function fetchCounts() {
+  function readCache() {
     try {
-      const cached = sessionStorage.getItem(CACHE_KEY);
-      if (cached) {
-        const { ts, data } = JSON.parse(cached);
-        if (Date.now() - ts < CACHE_TTL) return data;
-      }
-    } catch (e) {}
-
-    const { days, todayUTC, firstSunday } = buildWindow();
-    const since = iso(firstSunday);
-    const until = iso(todayUTC);
-
-    const counts = {};
-    let total = null;
-    let page = 1;
-    let gotAny = false;
-    while (page <= 10) {
-      const url = `https://api.github.com/search/commits?q=author:${USER}+author-date:${since}..${until}&per_page=100&sort=author-date&order=asc&page=${page}`;
-      let res;
-      try { res = await fetch(url, { headers: { "Accept": "application/vnd.github+json" } }); }
-      catch (e) { break; }
-      if (!res.ok) break;
-      const data = await res.json();
-      if (!data || !Array.isArray(data.items)) break;
-      gotAny = true;
-      if (typeof data.total_count === "number") total = data.total_count;
-      for (const item of data.items) {
-        const date = (item.commit && item.commit.author && item.commit.author.date || "").slice(0, 10);
-        if (date) counts[date] = (counts[date] || 0) + 1;
-      }
-      if (data.items.length < 100) break;
-      if (total !== null && page * 100 >= total) break;
-      page++;
-      await new Promise(r => setTimeout(r, 300));
-    }
-    if (!gotAny) return null;
-
-    try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: counts })); } catch (e) {}
-    return counts;
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      const { ts, data } = JSON.parse(raw);
+      if (!data || typeof data !== "object") return null;
+      return { ts, data, age: Date.now() - ts };
+    } catch (e) { return null; }
+  }
+  function writeCache(data) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (e) {}
   }
 
-  fetchCounts().then((counts) => {
-    if (counts && Object.keys(counts).length) render(counts);
-  }).catch(() => {});
+  function acquireLock() {
+    try {
+      const raw = localStorage.getItem(LOCK_KEY);
+      if (raw) {
+        const { ts } = JSON.parse(raw);
+        if (Date.now() - ts < LOCK_TTL) return false;
+      }
+      localStorage.setItem(LOCK_KEY, JSON.stringify({ ts: Date.now() }));
+      return true;
+    } catch (e) { return true; }
+  }
+  function releaseLock() {
+    try { localStorage.removeItem(LOCK_KEY); } catch (e) {}
+  }
+
+  async function fetchWithTimeout(url, opts) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), REQ_TIMEOUT);
+    try {
+      const res = await fetch(url, { ...opts, signal: ctrl.signal });
+      return res;
+    } finally {
+      clearTimeout(t);
+    }
+  }
+
+  async function fetchCounts() {
+    if (!acquireLock()) {
+      // another tab is fetching; rely on cache
+      const c = readCache();
+      return c ? c.data : null;
+    }
+    try {
+      const { firstSunday, todayUTC } = buildWindow();
+      const since = iso(firstSunday);
+      const until = iso(todayUTC);
+
+      const counts = {};
+      let total = null;
+      let page = 1;
+      let complete = false;
+      let rateLimited = false;
+      let retryAfter = 0;
+
+      while (page <= 10) {
+        const url = `https://api.github.com/search/commits?q=author:${USER}+author-date:${since}..${until}&per_page=100&sort=author-date&order=asc&page=${page}`;
+        let res;
+        try { res = await fetchWithTimeout(url, { headers: { "Accept": "application/vnd.github+json" } }); }
+        catch (e) { break; } // network/timeout
+
+        if (res.status === 403 || res.status === 429) {
+          rateLimited = true;
+          const ra = res.headers.get("Retry-After");
+          const reset = res.headers.get("X-RateLimit-Reset");
+          if (ra) retryAfter = parseInt(ra, 10) * 1000;
+          else if (reset) retryAfter = Math.max(0, (parseInt(reset, 10) * 1000) - Date.now());
+          break;
+        }
+        if (!res.ok) break; // 5xx or other
+
+        let data;
+        try { data = await res.json(); }
+        catch (e) { break; }
+        if (!data || !Array.isArray(data.items)) break;
+
+        if (typeof data.total_count === "number") total = data.total_count;
+        for (const item of data.items) {
+          const date = (item.commit && item.commit.author && item.commit.author.date || "").slice(0, 10);
+          if (date) counts[date] = (counts[date] || 0) + 1;
+        }
+        if (data.items.length < 100) { complete = true; break; }
+        if (total !== null && page * 100 >= total) { complete = true; break; }
+        page++;
+        await new Promise(r => setTimeout(r, 300));
+      }
+
+      if (rateLimited) {
+        // Don't cache partial; schedule nothing here (caller decides).
+        // Stash retry hint.
+        try { localStorage.setItem("tsd-heat-retry", String(Date.now() + (retryAfter || 60000))); } catch (e) {}
+        return { counts: null, complete: false, rateLimited: true, retryAfter };
+      }
+
+      if (!complete) {
+        // Incomplete due to network/parse error: discard partial.
+        return { counts: null, complete: false, rateLimited: false, retryAfter: 0 };
+      }
+
+      // Success: cache and return.
+      writeCache(counts);
+      return { counts, complete: true, rateLimited: false, retryAfter: 0 };
+    } finally {
+      releaseLock();
+    }
+  }
+
+  async function run() {
+    const cache = readCache();
+
+    // Serve stale immediately if available.
+    if (cache && cache.age < STALE_TTL) {
+      render(cache.data);
+    }
+
+    // Decide whether to revalidate.
+    let shouldFetch = true;
+    if (cache && cache.age < CACHE_TTL) shouldFetch = false;
+    // Respect retry hint from a previous rate-limit.
+    try {
+      const retry = localStorage.getItem("tsd-heat-retry");
+      if (retry && Date.now() < parseInt(retry, 10)) shouldFetch = false;
+    } catch (e) {}
+
+    if (!shouldFetch) return;
+
+    const result = await fetchCounts();
+    if (result && result.complete && result.counts) {
+      try { localStorage.removeItem("tsd-heat-retry"); } catch (e) {}
+      render(result.counts);
+    } else if (result && result.rateLimited) {
+      // Keep stale render (already shown) or static fallback.
+      if (!cache) {
+        // nothing to show; leave static markup
+      }
+    }
+    // else: incomplete -> keep stale/static
+  }
+
+  // Defer fetch until the heatmap scrolls into view (avoids fetching when the
+  // user never reaches the log section).
+  if ("IntersectionObserver" in window) {
+    const section = heat.closest("section") || heat;
+    let triggered = false;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting && !triggered) {
+          triggered = true;
+          io.disconnect();
+          run();
+        }
+      }
+    }, { rootMargin: "200px" });
+    io.observe(section);
+  } else {
+    run();
+  }
 })();
