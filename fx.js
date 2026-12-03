@@ -6,15 +6,12 @@
    frame (the theme is read from <html data-theme>, set by the head script); scrolling
    only deepens it. Light theme: sunny sky easing into a
    soft warm paper tone. Nothing cuts; every layer crossfades with scroll.
-   Stars are characters chosen by brightness, with a short trail of dots.
-   Reduced motion: no spin, no tilt; the blend still follows the scroll
-   position and is redrawn once per scroll frame. */
+   Stars are characters chosen by brightness, with a short trail of dots. */
 (() => {
   const canvas = document.getElementById("fx");
   if (!canvas || !canvas.getContext) return;
   const ctx = canvas.getContext("2d");
   const root = document.documentElement;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const art = document.querySelector(".mark-art");
   const hud = document.querySelector("[data-hud]");
 
@@ -60,19 +57,21 @@
   /* Real 360 degree photographs, wrapped around the full turn so they move with
      the stars. Night: the Milky Way, ESO/S. Brunier (CC BY 4.0). Day: a partly
      cloudy sky, Poly Haven "Kloofendal 48d Partly Cloudy" (CC0). */
-  const load = (src) => { const i = new Image(); i.decoding = "async"; i.src = src; i.onload = () => { if (reduce) requestAnimationFrame(draw); }; return i; };
+  const load = (src) => { const i = new Image(); i.decoding = "async"; i.src = src; return i; };
   const pics = { night: load("assets/sky/night.webp"), day: load("assets/sky/day.webp") };
   const ready = (i) => i.complete && i.naturalWidth > 0;
   const layer = (pic, alpha, yaw, pitch, tilt, frac) => {
     if (alpha < 0.004 || !ready(pic)) return;
-    // one full turn is one image width at the scale the stars use; scaled up if the
-    // picture is too short to cover the frame (also when rotated by tilt)
+    // one full turn is one image width at the scale the stars use. Only the frame
+    // itself has to be covered, and only the tilt makes it taller than the
+    // screen: a picture tall enough is shown at its true angle, never enlarged.
     const reach = Math.hypot(W, H) / 2 + 2;
+    const cover = (Math.abs(Math.sin(tilt)) * W + Math.abs(Math.cos(tilt)) * H) / 2 + 28;
     let w = Math.round(Math.PI * 2 * f), h = Math.round(w * (pic.naturalHeight / pic.naturalWidth));
-    if (h < reach * 2.3) { const k = (reach * 2.3) / h; w = Math.round(w * k); h = Math.round(h * k); }
+    if (h < cover * 2) { const k = (cover * 2) / h; w = Math.round(w * k); h = Math.round(h * k); }
     let x0 = Math.round(-((((yaw / (Math.PI * 2)) % 1) + 1) % 1) * w);
     while (x0 > -reach) x0 -= w;
-    const y0 = Math.min(-reach, Math.max(reach - h, -h * frac + pitch * f * 0.9));   // never show the picture's edge
+    const y0 = Math.min(-cover, Math.max(cover - h, -h * frac + pitch * f * 0.9));   // never show the picture's edge
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(W / 2, H / 2);
@@ -89,10 +88,10 @@
   const draw = (now) => {
     const dt = prev ? Math.min(0.05, (now - prev) / 1000) : 0; prev = now;
     const sp = scrollP();
-    ts = ts < 0 || reduce ? sp : ts + (sp - ts) * Math.min(1, dt * 3.2);   // the world eases after the scroll
+    ts = ts < 0 ? sp : ts + (sp - ts) * Math.min(1, dt * 3.2);   // the world eases after the scroll
     const light = root.dataset.theme === "light";
-    if (!reduce) yaw += SPIN * dt;
-    const pitch = (reduce ? 0.05 : 0.1 * Math.sin((now / 1000) * 0.06)) + (reduce ? 0 : LIFT * smooth(0, 1, ts));
+    yaw += SPIN * dt;
+    const pitch = 0.1 * Math.sin((now / 1000) * 0.06) + LIFT * smooth(0, 1, ts);
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp2 = Math.sin(pitch);
     const space = smooth(0.0, 0.62, ts);           // 0 = day sky, 1 = deep space
     const sample = now - sampleAt >= TRAIL_EVERY;
@@ -103,8 +102,8 @@
 
     if (light) {
       layer(pics.day, 1, yaw, pitch, 0, 0.55);
-      // the sky washes out to paper as you go down
-      ctx.fillStyle = `rgba(${bg},${(0.97 * smooth(0.03, 0.4, ts)).toFixed(3)})`;
+      // the sky thins toward paper as you go down, but never leaves it
+      ctx.fillStyle = `rgba(${bg},${(0.55 * smooth(0.03, 0.4, ts)).toFixed(3)})`;
       ctx.fillRect(0, 0, W, H);
     } else {
       // always night. A deep blue base shows until the photograph has loaded, then it fades in.
@@ -146,7 +145,7 @@
       }
       // trails first, so the stars sit on top of them
       ctx.font = small;
-      if (!reduce) for (const s of stars) {
+      for (const s of stars) {
         if (!s.on) continue;
         if (sample && s.m > 0.2) { s.trail.unshift([s.X, s.Y]); if (s.trail.length > TRAIL_LEN) s.trail.pop(); }
         let lx = s.X, ly = s.Y;
@@ -161,7 +160,7 @@
       }
       for (const s of stars) {
         if (!s.on) continue;
-        const tw = reduce ? 1 : 0.75 + 0.25 * Math.sin((now / 1000) * s.tws + s.tw);
+        const tw = 0.75 + 0.25 * Math.sin((now / 1000) * s.tws + s.tw);
         const a = Math.min(1, (0.25 + s.m * 0.85) * tw) * k;
         const bright = s.glyph === "*";
         ctx.font = bright || s.glyph === "+" ? big : small;
@@ -176,16 +175,8 @@
       hud.textContent = `az ${az.toFixed(1).padStart(5, "0")}°  alt ${alt >= 0 ? "+" : "-"}${Math.abs(alt).toFixed(1).padStart(4, "0")}°  ${light ? (space < 0.33 ? "day" : space < 0.75 ? "dusk" : "night") : space < 0.5 ? "night" : "deep night"}`;
     }
     // the monogram sways a little with the sky
-    if (art && !reduce) art.style.transform = `perspective(900px) rotateY(${(Math.sin((now / 1000) * 0.35) * 7).toFixed(2)}deg) rotateX(${(Math.sin((now / 1000) * 0.23) * 4).toFixed(2)}deg)`;
+    if (art) art.style.transform = `perspective(900px) rotateY(${(Math.sin((now / 1000) * 0.35) * 7).toFixed(2)}deg) rotateX(${(Math.sin((now / 1000) * 0.23) * 4).toFixed(2)}deg)`;
   };
-
-  if (reduce) {
-    const once = () => requestAnimationFrame((t) => { prev = 0; draw(t); });
-    once();
-    addEventListener("scroll", once, { passive: true });
-    document.addEventListener("themechange", () => { tokens(); once(); });
-    return;
-  }
 
   document.addEventListener("themechange", tokens);
   let raf = 0;

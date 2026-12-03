@@ -1,6 +1,5 @@
 /* Hero ideas. Each idea runs only while it is on screen. */
 
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const isLight = () => document.documentElement.dataset.theme === "light";
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -40,7 +39,7 @@ const runWhileVisible = (el, frame, onShow) => {
   addEventListener("keydown", (e) => {
     if (e.target.closest("input, textarea") || e.altKey || e.ctrlKey || e.metaKey) return;
     const n = Number(e.key);
-    if (n >= 1 && n <= 2) document.querySelectorAll("[data-hero]")[n - 1]?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    if (n >= 1 && n <= 2) document.querySelectorAll("[data-hero]")[n - 1]?.scrollIntoView({ behavior: "smooth" });
   });
 }
 
@@ -133,7 +132,7 @@ const runWhileVisible = (el, frame, onShow) => {
     const light = isLight();
     // fade the last frame out instead of clearing: moving particles leave short trails
     ctx.globalCompositeOperation = "destination-out";
-    ctx.fillStyle = `rgba(0,0,0,${reduce ? 1 : 1 - Math.exp(-dt * 16)})`;
+    ctx.fillStyle = `rgba(0,0,0,${1 - Math.exp(-dt * 16)})`;
     ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = light ? "source-over" : "lighter";
     for (const [color, list] of buckets) {
@@ -212,7 +211,7 @@ const runWhileVisible = (el, frame, onShow) => {
   const frame = (t, dt) => {
     fit(canvas);
     const L = layout(), d = canvas.width / canvas.getBoundingClientRect().width;
-    if (t > next) { route(t, L); next = t + (reduce ? 1e9 : 420); }
+    if (t > next) { route(t, L); next = t + 420; }
     ctx.clearRect(0, 0, L.W, L.H);
     ctx.font = `${11 * d}px "Geist Mono", monospace`; ctx.fillStyle = pal.ink; ctx.textBaseline = "alphabetic";
     ctx.fillText("experts in system memory", L.pad, L.top - 8 * d);

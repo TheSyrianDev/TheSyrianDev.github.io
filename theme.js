@@ -8,7 +8,16 @@
   let saved = null;
   try { saved = localStorage.getItem("tsd-theme"); } catch {}
   const meta = document.querySelector('meta[name="theme-color"]');
+  /* three.js and the sun map are about 1.7 MB, and the sun only shows by day:
+     the first time light is shown, fetch them; dark visitors never do. */
+  let sun = false;
+  const loadSun = () => {
+    if (sun || !document.querySelector("[data-sun]")) return;
+    sun = true;
+    import("./sun.js").catch(() => {});
+  };
   const apply = (t) => {
+    if (t === "light") loadSun();
     root.dataset.theme = t;
     if (meta) meta.content = t === "light" ? "#f3eee3" : "#0e0d0b";
     if (btn) btn.setAttribute("aria-label", t === "light" ? "Switch to dark theme" : "Switch to light theme");

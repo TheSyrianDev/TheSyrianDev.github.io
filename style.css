@@ -39,7 +39,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+html { scroll-behavior: smooth; }
 html, body { overflow-x: clip; }
 body {
   margin: 0;
@@ -73,6 +73,7 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
   border-bottom: 1px solid var(--rule);
 }
 .top-in { display: flex; align-items: center; justify-content: space-between; gap: var(--s-md); min-height: 3.75rem; }
+.top-end { display: flex; align-items: center; gap: var(--s-md); }
 .who { display: flex; align-items: center; gap: 0.95rem; text-decoration: none; font-weight: 600; }
 .who img { width: 2rem; height: 2rem; border-radius: 50%; }
 .who span { color: var(--ink-3); font-weight: 400; font-family: var(--font-mono); font-size: var(--text-sm); }
@@ -219,14 +220,12 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
 .foot a:hover { color: var(--ink); }
 
 /* ---------- entrance ---------- */
-@media (prefers-reduced-motion: no-preference) {
-  .rise { animation: rise 700ms var(--ease) both; }
-  .rise-2 { animation-delay: 90ms; }
-  .rise-3 { animation-delay: 180ms; }
-  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-  .heat .d:not(.pre) { animation: pop 420ms var(--ease) both; animation-delay: calc(var(--i, 0) * 8ms + 200ms); }
-  @keyframes pop { from { opacity: 0; transform: scale(0.4); } }
-}
+.rise { animation: rise 700ms var(--ease) both; }
+.rise-2 { animation-delay: 90ms; }
+.rise-3 { animation-delay: 180ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.heat .d:not(.pre) { animation: pop 420ms var(--ease) both; animation-delay: calc(var(--i, 0) * 8ms + 200ms); }
+@keyframes pop { from { opacity: 0; transform: scale(0.4); } }
 
 /* ---------- responsive ---------- */
 @media (max-width: 960px) {
@@ -249,7 +248,6 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
   .heat-months { grid-template-columns: repeat(9, minmax(0, 1fr)); }
 }
 
-@media (prefers-reduced-motion: reduce) { .mark, .mark-art, .mark-art::before, .mark-art img { transition: none; } }
 
 /* ---------- light theme: warm paper, ink monogram, a deeper gold for contrast ---------- */
 .on-light { display: none; }
@@ -268,7 +266,6 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
 .theme-btn:active { background: var(--bg-3); }
 .theme-btn svg { transition: transform 320ms var(--ease); }
 :root[data-theme="light"] .theme-btn svg { transform: rotate(180deg); }
-.top-in .top-nav { margin-left: auto; }
 
 :root[data-theme="light"] {
   color-scheme: light;
@@ -327,11 +324,9 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
 :root[data-theme="light"] .mark-art::before, :root[data-theme="light"] .mark-art::after { background-image: url("assets/pfp-inverted.png"); }
 :root[data-theme="light"] .mark-art::before { filter: blur(3px); opacity: 0.35; }
 :root[data-theme="light"] .mark-art::after { filter: blur(14px); opacity: 0.25; }
-@media (prefers-reduced-motion: no-preference) {
-  .mark-art::after { animation: breathe 5s ease-in-out infinite; }
-  @keyframes breathe { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.75; } }
-  :root[data-theme="light"] .mark-art::after { animation: none; }
-}
+.mark-art::after { animation: breathe 5s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.75; } }
+:root[data-theme="light"] .mark-art::after { animation: none; }
 
 /* ---------- space: nebula washes, gradient type and edges ---------- */
 :root {
@@ -513,10 +508,7 @@ body { background: var(--bg); }
 :root.flow-on .log.in .heat .d:not(.pre) { animation-play-state: running; }
 :root.flow-on .marks li { opacity: 0; translate: 0 0.8rem; transition: opacity 800ms var(--ease), translate 800ms var(--ease); transition-delay: calc(var(--at, 0) * 12ms + 350ms); }
 :root.flow-on .log.in .marks li { opacity: 1; translate: 0 0; }
-@media (prefers-reduced-motion: reduce) {
-  .fl, .tick { transition: none; }
-  :root.flow-on [data-rv], :root.flow-on .marks li { opacity: 1; translate: 0 0; transition: none; }
-}
+
 :root[data-theme="light"] .top::before { content: ""; position: absolute; inset: 0 0 -1.5rem; z-index: -1; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--bg) 70%, transparent), transparent); }
 :root[data-theme="light"] .top { isolation: isolate; }
 
@@ -577,14 +569,75 @@ body { background: var(--bg); }
 :root[data-theme="light"] .fly-name span { color: var(--ink-2); }
 .has-fly.landed .fly-name { opacity: 0 !important; }
 /* the real name takes over the moment the flying one lands */
-.has-fly .who-txt { opacity: 0; }
+.has-fly .who-txt { opacity: 0; transition: opacity 400ms var(--ease); }
 .has-fly.landed .who-txt { opacity: 1; }
-/* top bar: nothing in it until the logo arrives, then it slides in */
-.has-fly .top { opacity: var(--tb, 0); transform: translate3d(0, calc((1 - var(--tb, 0)) * -0.6rem), 0); transition: none; }
-.has-fly:not(.top-on) .top { visibility: hidden; }
-@media (max-width: 640px) { .has-fly .mark .hero-name span { display: none; } .has-fly .fly-name span { display: none; } }
-@media (prefers-reduced-motion: reduce) { .fly-name, .hero-name { display: none !important; } }
+/* top bar: always there. The links sit centred while the logo is still up in the
+   hero and slide into their own place as it lands. */
+.has-fly .top { opacity: 1; transform: none; }
+/* where the bar has no room for the name (it is hidden under 420px) the wordmark
+   had nowhere to land and only drifted over the hero, so it stays out of the way */
+@media (max-width: 640px) { .has-fly .mark .hero-name span, .has-fly .fly-name span { display: none; } }
+@media (max-width: 420px) { .has-fly .mark .hero-name, .has-fly .fly-name { display: none !important; } }
 
-/* Jupiter */
-.planet { position: relative; }
+/* ---------- the veil: one layer from the hero down ----------
+   The sky stays behind the page, but below the hero the page sits on a
+   transparent layer: dark by night, a warm paper wash by day. The hero is
+   left out on purpose; it keeps the sky to itself. */
+:root { --veil: rgba(12, 11, 9, 0.74); }
+:root[data-theme="light"] { --veil: rgba(243, 238, 227, 0.62); }
+.page-head::before { display: none; }
+.sect::before, .foot::before {
+  inset: 0 -50vw;
+  background: var(--veil);
+}
+/* the layer does not cut in at the hero: it starts fully clear at the seam
+   and only reaches the veil a short way into the first section */
+main > .hero + .sect::before, main > .page-head + .sect::before {
+  background: linear-gradient(to bottom, transparent, var(--veil) 18svh);
+}
+/* by day the sky is darker than the page, so the same 18svh reads as a quick
+   cut: same early climb, but the cream keeps settling past the heading */
+:root[data-theme="light"] main > .hero + .sect::before,
+:root[data-theme="light"] main > .page-head + .sect::before {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--veil) 62%, transparent) 12svh,
+    var(--veil) 26svh
+  );
+}
+
+/* the bottom opens out again: the last section gives the layer back the way the
+   hero never had it, so the planet sits straight on the sky */
+main > .sect:last-of-type::before {
+  background: linear-gradient(to bottom, var(--veil), transparent 26svh);
+}
+
+/* the contact block: Jupiter by night, the sun by day, each on a square
+   field with room around the orbits so nothing is cut at the edge */
+.planet { position: relative; aspect-ratio: 1; }
+.planet > .orb-night, .planet > .orb-day { position: absolute; inset: 0; }
 .planet .ascii-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.planet > .orb-day { display: none; }
+:root[data-theme="light"] .planet > .orb-day { display: block; }
+:root[data-theme="light"] .planet > .orb-night { display: none; }
+
+/* ---------- touch screens ----------
+   A finger needs a bigger target than a cursor, wants no grey flash and no
+   hover state left sitting on whatever it touched last. */
+a, button, .pill { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (max-width: 640px), (pointer: coarse) {
+  .top-nav a { padding-block: 0.7rem; }
+  .theme-btn { width: 2.75rem; height: 2.75rem; }
+  .theme-btn svg { width: 20px; height: 20px; }
+  .top-end { gap: var(--s-sm); }
+}
+@media (hover: none) {
+  a:hover { color: inherit; text-decoration-color: var(--gold-dim); }
+  .top-nav a:hover { color: var(--ink-2); }
+  .top-nav a[aria-current="page"]:hover { color: var(--ink); }
+  .pill:hover { background: none; border-color: var(--rule-2); color: var(--ink); }
+  .pill-gold:hover { background: var(--gold); border-color: var(--gold); color: var(--bg); }
+  .theme-btn:hover { color: var(--ink-2); border-color: var(--rule-2); }
+  .flag a:hover, .proj a:hover { color: inherit; }
+}

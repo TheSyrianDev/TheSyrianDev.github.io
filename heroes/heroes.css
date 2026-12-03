@@ -98,6 +98,4 @@
   .hx-chip { order: -1; }
   .hx-bar { grid-template-columns: 5.5rem minmax(0, 1fr) 5rem; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .hx-ticker-track, .caret, .hx-stream.is-running .hx-dot, .hx-experts.is-in .hx-bar i { animation: none; }
-}
+

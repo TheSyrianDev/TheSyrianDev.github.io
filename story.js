@@ -64,8 +64,18 @@
     document.body.append(flyName);
   }
   const logo = () => document.querySelector(root.dataset.theme === "light" ? ".who .on-light" : ".who .on-dark");
+  /* the bar's links sit in the middle while the logo and the name are out
+     flying; this is how far they travel from there to their own place */
+  const bar = motion ? document.querySelector(".top-in") : null;
+  const end = bar ? bar.querySelector(".top-end") : null;
+  let shift = 0;
+  const space = () => {
+    if (!end) return;
+    // layout only: offsetLeft ignores the transform the flight puts on the group
+    shift = (bar.clientWidth - end.offsetWidth) / 2 - (end.offsetLeft - bar.offsetLeft);
+  };
   let slotW = 1;
-  const boxes = () => { if (fly) { slotW = slot.offsetWidth; fly.style.width = fly.style.height = `${slotW}px`; } };
+  const boxes = () => { if (fly) { slotW = slot.offsetWidth; fly.style.width = fly.style.height = `${slotW}px`; } space(); };
   if (slot) new ResizeObserver(boxes).observe(slot);
 
   const par = motion ? [...document.querySelectorAll("[data-par]")] : [];
@@ -103,9 +113,10 @@
       fly.style.transform = `translate3d(${(from.left + (to.left - from.left) * e).toFixed(2)}px, ${(from.top + (to.top - from.top) * e).toFixed(2)}px, 0) scale(${k.toFixed(4)})`;
       fly.style.setProperty("--e", e.toFixed(3));
       root.style.setProperty("--fe", e.toFixed(3));
-      // the top bar does not exist until the logo arrives, then it slides in
-      root.style.setProperty("--tb", clamp((e - 0.82) / 0.16).toFixed(3));
-      root.classList.toggle("top-on", e > 0.84);
+      // the bar is there from the first frame: its links sit centred in the gap
+      // the logo and the name will fill, and slide aside as those two come in
+      const land = clamp((e - 0.6) / 0.37);
+      if (end) end.style.transform = `translate3d(${(shift * (1 - land)).toFixed(2)}px, 0, 0)`;
       root.classList.toggle("landed", e > 0.995);
       if (flyName) {
         const tx = document.querySelector(".who-txt"), tr = tx ? tx.getBoundingClientRect() : null, hr = heroName.getBoundingClientRect();
