@@ -1,13 +1,14 @@
 /* Live commit heatmap: pulls authored commits for the last 8 weeks from the
-   GitHub Search API, with caching, stale-while-revalidate, and a per-request
-   timeout. Falls back to the static markup on failure. */
+   GitHub Search API, with caching, a per-request timeout, and a single
+   delayed retry on rate limits. Falls back to the static markup on failure. */
 (() => {
   const USER = "TheSyrianDev";
   const WEEKS = 8;
-  const CACHE_KEY = "tsd-heat-v5";
+  const CACHE_KEY = "tsd-heat-v6";
   const CACHE_TTL = 15 * 60 * 1000;   // fresh for 15 min
   const STALE_TTL = 6 * 60 * 60 * 1000; // serve stale up to 6 h
   const REQ_TIMEOUT = 15000;
+  const RETRY_DELAY = 3000;            // single retry delay on 403/429
 
   const heat = document.querySelector(".heat");
   if (!heat) return;
@@ -98,7 +99,8 @@
     }
   }
 
-  async function fetchCounts() {
+  // Returns counts object on success, or null on failure/rate-limit.
+  async function attemptFetch() {
     const { firstSunday, todayUTC } = buildWindow();
     const since = iso(firstSunday);
     const until = iso(todayUTC);
@@ -107,13 +109,15 @@
     let total = null;
     let page = 1;
     let complete = false;
+    let rateLimited = false;
 
     while (page <= 10) {
       const url = `https://api.github.com/search/commits?q=author:${USER}+author-date:${since}..${until}&per_page=100&sort=author-date&order=asc&page=${page}`;
       let res;
       try { res = await fetchWithTimeout(url, { headers: { "Accept": "application/vnd.github+json" } }); }
       catch (e) { break; } // network/timeout
-      if (!res.ok) break; // 4xx/5xx: stop (no partial cache)
+      if (res.status === 403 || res.status === 429) { rateLimited = true; break; }
+      if (!res.ok) break; // other 4xx/5xx
 
       let data;
       try { data = await res.json(); }
@@ -131,9 +135,20 @@
       await new Promise(r => setTimeout(r, 300));
     }
 
-    if (!complete) return null; // discard partial
+    if (rateLimited) return { rateLimited: true, counts: null };
+    if (!complete) return { rateLimited: false, counts: null };
     writeCache(counts);
-    return counts;
+    return { rateLimited: false, counts };
+  }
+
+  async function fetchCounts() {
+    let result = await attemptFetch();
+    // Single delayed retry on rate limit.
+    if (result.rateLimited) {
+      await new Promise(r => setTimeout(r, RETRY_DELAY));
+      result = await attemptFetch();
+    }
+    return result.counts; // null on failure
   }
 
   async function run() {
