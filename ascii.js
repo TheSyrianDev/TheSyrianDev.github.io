@@ -27,7 +27,7 @@
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; return true; }
     return false;
   };
-  const whileVisible = (el, frame, fps = 30) => {
+  const whileVisible = (el, frame, fps = 24) => {
     let raf = 0, seen = false, last = 0, prev = 0;
     const loop = (t) => {
       raf = requestAnimationFrame(loop);
@@ -202,7 +202,7 @@
     canvas.className = "ascii-canvas"; canvas.setAttribute("aria-hidden", "true");
     host.append(canvas);
     const ctx = canvas.getContext("2d");
-    const TW = 2048, TH = 1024, N = 340;    // map (lon x lat) and the rendered disc size
+    const TW = 2048, TH = 1024, N = 256;    // map (lon x lat) and the rendered disc size
     let map = null;                          // the map, once it has loaded
     const pic = new Image();
     pic.onload = () => {
@@ -285,7 +285,9 @@
         }
         const lit = Math.max(0, X * L[0] + Y * L[1] + Z * L[2]);
         const limb = 0.35 + 0.65 * Math.pow(Z, 0.55);     // soft darkening toward the edge
-        const sh = Math.min(1.05, 0.1 + 1.0 * Math.pow(lit, 0.8)) * limb;
+        const spec = Math.pow(Math.max(0, 2 * lit * Z - L[2]), 24) * 0.45;   // specular highlight
+        const rim = Math.pow(Math.max(0, 1 - Z), 3) * 0.18;                 // rim light
+        const sh = Math.min(1.2, (0.1 + 1.0 * Math.pow(lit, 0.8)) * limb + spec + rim);
         const edge = 1 - smooth(0.965, 1, Math.sqrt(r2));  // anti-aliased rim
         px[o] = Math.min(255, r * sh); px[o + 1] = Math.min(255, g * sh); px[o + 2] = Math.min(255, b * sh * 0.97); px[o + 3] = 255 * edge;
       }
@@ -344,12 +346,12 @@
       };
       const ds = moons.map(place);
       ds.filter((d) => !d.front).forEach((d) => drawMoon(d, R));
-      if (t - last > 70 || resized) { last = t; render(spin); }
-      ctx.imageSmoothingQuality = "high";
+      if (t - last > 100 || resized) { last = t; render(spin); }
+      ctx.imageSmoothingQuality = "medium";
       ctx.drawImage(off, cx - R, cy - R, R * 2, R * 2);
       ds.filter((d) => d.front).forEach((d) => drawMoon(d, R));
     };
-    whileVisible(canvas, frame, 20);
+    whileVisible(canvas, frame, 15);
   };
 
   /* ---------- a strip of drifting stars ---------- */
@@ -361,7 +363,7 @@
     let stars = [], shot = null, nextShot = 2000;
     const seed = (W, H, cw, ch) => {
       const cols = W / cw, rows = H / ch;
-      stars = Array.from({ length: Math.round(cols * rows * 0.05) }, () => {
+      stars = Array.from({ length: Math.round(cols * rows * 0.03) }, () => {
         const z = Math.random();
         return { x: Math.random() * cols, y: (Math.random() * rows) | 0, z, c: z > 0.85 ? pick("*+") : z > 0.5 ? "+" : ".", p: Math.random() * 6 };
       });
@@ -391,7 +393,7 @@
         }
         if (shot.x < -10) { shot = null; nextShot = t + 3000 + Math.random() * 5000; }
       }
-    }, 20);
+    }, 15);
   };
 
   /* ---------- section markers ----------

@@ -15,11 +15,11 @@
   const art = document.querySelector(".mark-art");
   const hud = document.querySelector("[data-hud]");
 
-  const COUNT = 2000;
+  const COUNT = 900;
   const SPIN = 0.045;              // rad/s, the panorama turn
   const FOV = (62 * Math.PI) / 180;
   const LIFT = 0.8;                // rad the view tilts up over the whole page
-  const TRAIL_EVERY = 70, TRAIL_LEN = 12;   // ms between samples, samples kept (about 0.8 s)
+  const TRAIL_EVERY = 90, TRAIL_LEN = 8;   // ms between samples, samples kept
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
@@ -43,7 +43,7 @@
     if (h.length === 6) bg = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(",");
   };
   const resize = () => {
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = Math.min(devicePixelRatio || 1, 1.5);
     const r = canvas.getBoundingClientRect();
     W = Math.max(1, Math.round(r.width * dpr)); H = Math.max(1, Math.round(r.height * dpr));
     canvas.width = W; canvas.height = H;
@@ -76,7 +76,7 @@
     ctx.globalAlpha = alpha;
     ctx.translate(W / 2, H / 2);
     ctx.rotate(tilt);
-    ctx.imageSmoothingQuality = "high";
+    ctx.imageSmoothingQuality = "medium";
     for (let x = x0; x < reach; x += w) ctx.drawImage(pic, x, y0, w + 1, h);
     ctx.restore();
   };
@@ -179,11 +179,16 @@
   };
 
   document.addEventListener("themechange", tokens);
-  let raf = 0;
-  const loop = (now) => { raf = requestAnimationFrame(loop); draw(now); };
+  let raf = 0, lastDraw = 0, FPS = 30;
+  const loop = (now) => {
+    raf = requestAnimationFrame(loop);
+    if (now - lastDraw < 1000 / FPS) return;
+    lastDraw = now;
+    draw(now);
+  };
   const sync = () => {
     const go = !document.hidden;
-    if (go && !raf) { prev = 0; raf = requestAnimationFrame(loop); }
+    if (go && !raf) { prev = 0; lastDraw = 0; raf = requestAnimationFrame(loop); }
     if (!go && raf) { cancelAnimationFrame(raf); raf = 0; }
   };
   document.addEventListener("visibilitychange", sync);
