@@ -146,21 +146,13 @@
   /* hold-to-copy (reel-inspired): copy email on click or long-press */
   const copyBtns = [...document.querySelectorAll("[data-copy]")];
   for (const btn of copyBtns) {
-    let timer = null;
     const done = () => { btn.textContent = "copied"; btn.classList.add("done"); setTimeout(() => { btn.textContent = "copy"; btn.classList.remove("done"); }, 1400); };
     const exec = () => {
       const v = btn.dataset.copy;
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done).catch(() => {});
-      else { try { const ta = document.createElement("textarea"); ta.value = v; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); done(); } catch (e) {} }
+      const fallback = () => { try { const ta = document.createElement("textarea"); ta.value = v; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); done(); } catch (e) {} };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done).catch(fallback);
+      else fallback();
     };
     btn.addEventListener("click", exec);
-    const startHold = () => { timer = setTimeout(exec, 450); };
-    const cancelHold = () => { if (timer) { clearTimeout(timer); timer = null; } };
-    btn.addEventListener("mousedown", startHold);
-    btn.addEventListener("mouseup", cancelHold);
-    btn.addEventListener("mouseleave", cancelHold);
-    btn.addEventListener("touchstart", startHold, { passive: true });
-    btn.addEventListener("touchend", cancelHold);
-    btn.addEventListener("touchcancel", cancelHold);
   }
 })();
