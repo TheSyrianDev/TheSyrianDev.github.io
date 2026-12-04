@@ -21,7 +21,7 @@
   const SPIN = 0.045;              // rad/s, the panorama turn
   const FOV = (62 * Math.PI) / 180;
   const LIFT = 0.8;                // rad the view tilts up over the whole page
-  const TRAIL_EVERY = 90, TRAIL_LEN = 8;   // ms between samples, samples kept
+  const TRAIL_EVERY = 90, TRAIL_LEN = 6;   // ms between samples, samples kept
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
@@ -47,13 +47,16 @@
   const resize = () => {
     dpr = Math.min(devicePixelRatio || 1, 1.5);
     const r = canvas.getBoundingClientRect();
-    W = Math.max(1, Math.round(r.width * dpr)); H = Math.max(1, Math.round(r.height * dpr));
+    const nw = Math.max(1, Math.round(r.width * dpr)), nh = Math.max(1, Math.round(r.height * dpr));
+    if (nw === W && nh === H) return;   // same size: resetting the canvas would only clear it
+    W = nw; H = nh;
     canvas.width = W; canvas.height = H;
     f = H / 2 / Math.tan(FOV / 2);
     tokens();
     for (const s of stars) s.trail.length = 0;
   };
-  new ResizeObserver(resize).observe(canvas);
+  let rzT = 0;   // a window drag fires many resizes; settle, then resize once
+  new ResizeObserver(() => { clearTimeout(rzT); rzT = setTimeout(() => { resize(); if (typeof once === "function") once(); }, 120); }).observe(canvas);
   resize();
 
   /* Real 360 degree photographs, wrapped around the full turn so they move with
@@ -149,7 +152,7 @@
       ctx.font = small;
       for (const s of stars) {
         if (!s.on || still) continue;
-        if (sample && s.m > 0.2) { s.trail.unshift([s.X, s.Y]); if (s.trail.length > TRAIL_LEN) s.trail.pop(); }
+        if (sample && s.m > 0.3) { s.trail.unshift([s.X, s.Y]); if (s.trail.length > TRAIL_LEN) s.trail.pop(); }
         let lx = s.X, ly = s.Y;
         for (let i = 0; i < s.trail.length; i++) {
           const [tx, ty] = s.trail[i];
@@ -180,7 +183,7 @@
     if (art && !still) art.style.transform = `perspective(900px) rotateY(${(Math.sin((now / 1000) * 0.35) * 7).toFixed(2)}deg) rotateX(${(Math.sin((now / 1000) * 0.23) * 4).toFixed(2)}deg)`;
   };
 
-  let raf = 0, lastDraw = 0, FPS = 30, queued = 0;
+  let raf = 0, lastDraw = 0, FPS = 20, queued = 0;
   const loop = (now) => {
     raf = requestAnimationFrame(loop);
     if (now - lastDraw < 1000 / FPS) return;
@@ -202,7 +205,6 @@
   };
   document.addEventListener("themechange", () => { tokens(); once(); });
   addEventListener("scroll", () => { if (still) { ts = scrollP(); once(); } }, { passive: true });
-  addEventListener("resize", once);
   for (const p of Object.values(pics)) p.addEventListener("load", () => { if (still) nightAt = -1e9; once(); });
   if (mq.addEventListener) mq.addEventListener("change", setMotion);
   document.addEventListener("visibilitychange", sync);

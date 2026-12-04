@@ -63,7 +63,9 @@
     flyName.setAttribute("aria-hidden", "true");
     document.body.append(flyName);
   }
-  const logo = () => document.querySelector(root.dataset.theme === "light" ? ".who .on-light" : ".who .on-dark");
+  const logos = { light: document.querySelector(".who .on-light"), dark: document.querySelector(".who .on-dark") };
+  const logo = () => (root.dataset.theme === "light" ? logos.light : logos.dark);
+  const whoTxt = document.querySelector(".who-txt");
   /* the bar's links sit in the middle while the logo and the name are out
      flying; this is how far they travel from there to their own place */
   const bar = motion ? document.querySelector(".top-in") : null;
@@ -89,7 +91,14 @@
     fill.style.transform = `scaleY(${sp.toFixed(4)})`;
     let a = 0;
     for (let i = 0; i < tops.length; i++) if (tops[i] - sy <= vh * 0.45) a = i;
+    // read every rect first, write after: one layout pass per frame
     const ft = foot ? foot.getBoundingClientRect().top : Infinity;
+    const parTop = par.map((n) => { const r = n.parentElement.getBoundingClientRect(); return r.top + r.height / 2 - vh / 2; });
+    let from, L, to, tr, hr, fw = 1, fh = 1;
+    if (motion && fly) {
+      from = slot.getBoundingClientRect(); L = logo(); to = L ? L.getBoundingClientRect() : from;
+      if (flyName) { tr = whoTxt ? whoTxt.getBoundingClientRect() : null; hr = heroName.getBoundingClientRect(); fw = flyName.offsetWidth || 1; fh = flyName.offsetHeight || 1; }
+    }
     lab.style.setProperty("--near", clamp((vh - ft + 40) / 120).toFixed(3));
     if (a !== cur) {
       cur = a;
@@ -98,17 +107,13 @@
     }
     if (!motion) return;
 
-    for (const n of par) {
-      const r = n.parentElement.getBoundingClientRect();
-      n.style.transform = `translate3d(0, ${((r.top + r.height / 2 - vh / 2) * parseFloat(n.dataset.par)).toFixed(1)}px, 0)`;
-    }
+    par.forEach((n, i) => { n.style.transform = `translate3d(0, ${(parTop[i] * parseFloat(n.dataset.par)).toFixed(1)}px, 0)`; });
     if (copy) {
       copy.style.transform = `translate3d(0, ${(sy * 0.3).toFixed(1)}px, 0)`;
       copy.style.opacity = clamp(1 - sy / (vh * 0.5)).toFixed(3);
     }
     if (fly) {
       const q = clamp(sy / (vh * 0.5)), e = q * q * q * (q * (q * 6 - 15) + 10);   // smootherstep
-      const from = slot.getBoundingClientRect(), L = logo(), to = L ? L.getBoundingClientRect() : from;
       const k = 1 + (to.width / slotW - 1) * e;
       fly.style.transform = `translate3d(${(from.left + (to.left - from.left) * e).toFixed(2)}px, ${(from.top + (to.top - from.top) * e).toFixed(2)}px, 0) scale(${k.toFixed(4)})`;
       fly.style.setProperty("--e", e.toFixed(3));
@@ -119,8 +124,6 @@
       if (end) end.style.transform = `translate3d(${(shift * (1 - land)).toFixed(2)}px, 0, 0)`;
       root.classList.toggle("landed", e > 0.995);
       if (flyName) {
-        const tx = document.querySelector(".who-txt"), tr = tx ? tx.getBoundingClientRect() : null, hr = heroName.getBoundingClientRect();
-        const fw = flyName.offsetWidth || 1, fh = flyName.offsetHeight || 1;
         if (tr && tr.width > 4) {
           const s0 = hr.width / fw, s1 = tr.width / fw, sc = s0 + (s1 - s0) * e;
           const cx = hr.left + (tr.left - hr.left) * e, cy = hr.top + hr.height / 2 + ((tr.top + tr.height / 2) - (hr.top + hr.height / 2)) * e;
@@ -137,7 +140,6 @@
   };
   const tick = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
   addEventListener("scroll", tick, { passive: true });
-  addEventListener("resize", () => { measure(); tick(); });
   document.addEventListener("themechange", tick);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); tick(); });
   new ResizeObserver(() => { measure(); tick(); }).observe(document.body);
