@@ -15,6 +15,8 @@
   const art = document.querySelector(".mark-art");
   const hud = document.querySelector("[data-hud]");
 
+  const mq = matchMedia("(prefers-reduced-motion: reduce)");
+  let still = mq.matches;          // reduced motion: one static draw, no spin, twinkle, trails or sway
   const COUNT = 900;
   const SPIN = 0.045;              // rad/s, the panorama turn
   const FOV = (62 * Math.PI) / 180;
@@ -88,13 +90,13 @@
   const draw = (now) => {
     const dt = prev ? Math.min(0.05, (now - prev) / 1000) : 0; prev = now;
     const sp = scrollP();
-    ts = ts < 0 ? sp : ts + (sp - ts) * Math.min(1, dt * 3.2);   // the world eases after the scroll
+    ts = still || ts < 0 ? sp : ts + (sp - ts) * Math.min(1, dt * 3.2);   // the world eases after the scroll
     const light = root.dataset.theme === "light";
-    yaw += SPIN * dt;
-    const pitch = 0.1 * Math.sin((now / 1000) * 0.06) + LIFT * smooth(0, 1, ts);
+    if (!still) yaw += SPIN * dt;
+    const pitch = (still ? 0 : 0.1 * Math.sin((now / 1000) * 0.06)) + LIFT * smooth(0, 1, ts);
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp2 = Math.sin(pitch);
     const space = smooth(0.0, 0.62, ts);           // 0 = day sky, 1 = deep space
-    const sample = now - sampleAt >= TRAIL_EVERY;
+    const sample = !still && now - sampleAt >= TRAIL_EVERY;
     if (sample) sampleAt = now;
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = light ? `rgb(${bg})` : "#0a0908";
@@ -146,7 +148,7 @@
       // trails first, so the stars sit on top of them
       ctx.font = small;
       for (const s of stars) {
-        if (!s.on) continue;
+        if (!s.on || still) continue;
         if (sample && s.m > 0.2) { s.trail.unshift([s.X, s.Y]); if (s.trail.length > TRAIL_LEN) s.trail.pop(); }
         let lx = s.X, ly = s.Y;
         for (let i = 0; i < s.trail.length; i++) {
@@ -160,7 +162,7 @@
       }
       for (const s of stars) {
         if (!s.on) continue;
-        const tw = 0.75 + 0.25 * Math.sin((now / 1000) * s.tws + s.tw);
+        const tw = still ? 1 : 0.75 + 0.25 * Math.sin((now / 1000) * s.tws + s.tw);
         const a = Math.min(1, (0.25 + s.m * 0.85) * tw) * k;
         const bright = s.glyph === "*";
         ctx.font = bright || s.glyph === "+" ? big : small;
@@ -175,22 +177,34 @@
       hud.textContent = `az ${az.toFixed(1).padStart(5, "0")}°  alt ${alt >= 0 ? "+" : "-"}${Math.abs(alt).toFixed(1).padStart(4, "0")}°  ${light ? (space < 0.33 ? "day" : space < 0.75 ? "dusk" : "night") : space < 0.5 ? "night" : "deep night"}`;
     }
     // the monogram sways a little with the sky
-    if (art) art.style.transform = `perspective(900px) rotateY(${(Math.sin((now / 1000) * 0.35) * 7).toFixed(2)}deg) rotateX(${(Math.sin((now / 1000) * 0.23) * 4).toFixed(2)}deg)`;
+    if (art && !still) art.style.transform = `perspective(900px) rotateY(${(Math.sin((now / 1000) * 0.35) * 7).toFixed(2)}deg) rotateX(${(Math.sin((now / 1000) * 0.23) * 4).toFixed(2)}deg)`;
   };
 
-  document.addEventListener("themechange", tokens);
-  let raf = 0, lastDraw = 0, FPS = 30;
+  let raf = 0, lastDraw = 0, FPS = 30, queued = 0;
   const loop = (now) => {
     raf = requestAnimationFrame(loop);
     if (now - lastDraw < 1000 / FPS) return;
     lastDraw = now;
     draw(now);
   };
+  // still mode: redraw only when something changed (scroll, theme, size, image load)
+  const once = () => { if (queued || !still) return; queued = requestAnimationFrame((t) => { queued = 0; draw(t); }); };
   const sync = () => {
-    const go = !document.hidden;
+    const go = !document.hidden && !still;
     if (go && !raf) { prev = 0; lastDraw = 0; raf = requestAnimationFrame(loop); }
     if (!go && raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (still) once();
   };
+  const setMotion = () => {
+    still = mq.matches;
+    if (still && art) art.style.transform = "";
+    prev = 0; sync();
+  };
+  document.addEventListener("themechange", () => { tokens(); once(); });
+  addEventListener("scroll", () => { if (still) { ts = scrollP(); once(); } }, { passive: true });
+  addEventListener("resize", once);
+  for (const p of Object.values(pics)) p.addEventListener("load", () => { if (still) nightAt = -1e9; once(); });
+  if (mq.addEventListener) mq.addEventListener("change", setMotion);
   document.addEventListener("visibilitychange", sync);
   sync();
 })();

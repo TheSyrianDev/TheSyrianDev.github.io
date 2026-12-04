@@ -1,10 +1,14 @@
-/* Live commit heatmap: pulls authored commits for the last 8 weeks from the
-   GitHub Search API, with caching, a per-request timeout, and a single
-   delayed retry on rate limits. Falls back to the static markup on failure. */
+/* Live commit heatmap: pulls public commits authored on GitHub for the last 8
+   weeks from the Search API, with caching, a per-request timeout, a single
+   delayed retry on rate limits and a failure backoff. On failure the static
+   markup (or stale cache) stays and .heat-total says the live count is unavailable. */
 (() => {
   const USER = "TheSyrianDev";
   const WEEKS = 8;
-  const CACHE_KEY = "tsd-heat-v6";
+  const CACHE_KEY = "tsd-heat-v7"
+  const FAIL_KEY = "tsd-heat-fail";
+  const FAIL_BACKOFF = 8 * 60 * 1000;  // after a failure, do not refetch for 8 min
+  const MAX_PAGES = 7;                 // 8 weeks of commits fits in ~7 pages of 100;
   const CACHE_TTL = 15 * 60 * 1000;   // fresh for 15 min
   const STALE_TTL = 6 * 60 * 60 * 1000; // serve stale up to 6 h
   const REQ_TIMEOUT = 15000;
@@ -15,6 +19,8 @@
 
   const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   function iso(d) { return d.toISOString().slice(0, 10); }
+  // commit dates carry the author's UTC offset; bucket them by UTC day like the window
+  function utcDay(s) { const d = new Date(s); return isNaN(d) ? "" : iso(d); }
   function short(d) { return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; }
   function level(n) {
     if (n <= 0) return 0;
@@ -40,11 +46,12 @@
     return { days, todayUTC, firstSunday };
   }
 
-  function render(counts) {
+  function render(counts, meta) {
+    meta = meta || {};
     const { days, todayUTC } = buildWindow();
     const cells = days.map((d, i) => {
       const key = iso(d);
-      const n = counts[key] || 0;
+      const n = Number(counts[key]) || 0;
       const future = d > todayUTC;
       const cls = future ? "d pre" : `d l${level(n)}`;
       const title = future ? "" : `${short(d)}: ${n} commit${n === 1 ? "" : "s"}`;
@@ -67,26 +74,33 @@
       monthsEl.innerHTML = spans.join("");
     }
 
-    const total = Object.values(counts).reduce((a, b) => a + b, 0);
-    const active = Object.values(counts).filter(n => n > 0).length;
+    const vals = Object.values(counts).map(Number).filter(Number.isFinite);
+    const sum = vals.reduce((a, b) => a + b, 0);
+    const total = meta.capped ? (meta.capped === "1000+" ? "1000+" : `${sum}+`) : sum;
+    const active = vals.filter(n => n > 0).length;
     const totalEl = document.querySelector(".heat-total");
     if (totalEl) {
       totalEl.innerHTML = `${total} commits <span>on ${active} days, ${short(days[0])} to ${short(days[days.length - 1])}</span>`;
+      if (meta.unavailable) totalEl.insertAdjacentHTML("beforeend", `<span>Live count unavailable, showing the last saved data.</span>`);
     }
-    heat.setAttribute("aria-label", `Commits per day from ${short(days[0])} to ${short(days[days.length - 1])}`);
+    heat.setAttribute("aria-label", `Public commits per day from ${short(days[0])} to ${short(days[days.length - 1])}`);
   }
 
   function readCache() {
     try {
       const raw = localStorage.getItem(CACHE_KEY);
       if (!raw) return null;
-      const { ts, data } = JSON.parse(raw);
+      const { ts, data, capped } = JSON.parse(raw);
       if (!data || typeof data !== "object") return null;
-      return { ts, data, age: Date.now() - ts };
+      return { ts, data, capped: capped || false, age: Date.now() - ts };
     } catch (e) { return null; }
   }
-  function writeCache(data) {
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (e) {}
+  function failedRecently() {
+    try { return Date.now() - Number(localStorage.getItem(FAIL_KEY)) < FAIL_BACKOFF; } catch (e) { return false; }
+  }
+  function markFailed() { try { localStorage.setItem(FAIL_KEY, String(Date.now())); } catch (e) {} }
+  function writeCache(data, capped) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data, capped: capped || false })); } catch (e) {}
   }
 
   async function fetchWithTimeout(url, opts) {
@@ -109,9 +123,10 @@
     let total = null;
     let page = 1;
     let complete = false;
+    let capped = false;
     let rateLimited = false;
 
-    while (page <= 10) {
+    while (page <= MAX_PAGES) {
       const url = `https://api.github.com/search/commits?q=author:${USER}+author-date:${since}..${until}&per_page=100&sort=author-date&order=asc&page=${page}`;
       let res;
       try { res = await fetchWithTimeout(url, { headers: { "Accept": "application/vnd.github+json" } }); }
@@ -126,19 +141,21 @@
 
       if (typeof data.total_count === "number") total = data.total_count;
       for (const item of data.items) {
-        const date = (item.commit && item.commit.author && item.commit.author.date || "").slice(0, 10);
+        const date = utcDay(item.commit && item.commit.author && item.commit.author.date);
         if (date) counts[date] = (counts[date] || 0) + 1;
       }
       if (data.items.length < 100) { complete = true; break; }
       if (total !== null && page * 100 >= total) { complete = true; break; }
+      if (page === MAX_PAGES) { complete = true; capped = true; break; }   // Search API tops out at 1000 results
       page++;
       await new Promise(r => setTimeout(r, 300));
     }
 
     if (rateLimited) return { rateLimited: true, counts: null };
     if (!complete) return { rateLimited: false, counts: null };
-    writeCache(counts);
-    return { rateLimited: false, counts };
+    capped = capped && total !== null && total > MAX_PAGES * 100 ? (total >= 1000 ? "1000+" : "more") : false;
+    writeCache(counts, capped);
+    return { rateLimited: false, counts, capped };
   }
 
   async function fetchCounts() {
@@ -148,22 +165,30 @@
       await new Promise(r => setTimeout(r, RETRY_DELAY));
       result = await attemptFetch();
     }
-    return result.counts; // null on failure
+    return result; // counts is null on failure
   }
 
   async function run() {
     const cache = readCache();
 
     // Serve stale immediately if available.
-    if (cache && cache.age < STALE_TTL) {
-      render(cache.data);
-    }
+    if (cache && cache.age < STALE_TTL) render(cache.data, { capped: cache.capped });
 
-    // Revalidate if cache is missing or stale.
+    // Revalidate if cache is missing or stale, unless we failed a moment ago.
     if (cache && cache.age < CACHE_TTL) return;
+    if (failedRecently()) { if (cache && cache.age < STALE_TTL) render(cache.data, { capped: cache.capped, unavailable: true }); else markUnavailable(); return; }
 
-    const counts = await fetchCounts();
-    if (counts) render(counts);
+    const r = await fetchCounts();
+    if (r.counts) { render(r.counts, { capped: r.capped }); return; }
+    markFailed();
+    if (cache && cache.age < STALE_TTL) render(cache.data, { capped: cache.capped, unavailable: true });
+    else markUnavailable();
+  }
+
+  // no usable cache: keep the static markup, but say it is not live
+  function markUnavailable() {
+    const el = document.querySelector(".heat-total");
+    if (el && !el.querySelector(".heat-off")) el.insertAdjacentHTML("beforeend", `<span class="heat-off">Live count unavailable, showing a saved snapshot.</span>`);
   }
 
   // Defer fetch until the heatmap section scrolls into view.
