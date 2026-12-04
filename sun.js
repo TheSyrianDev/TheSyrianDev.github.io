@@ -4,7 +4,7 @@
    shader darkens the limb toward deep orange and keeps the chromosphere hot at
    the very edge; the glow around the disc is a CSS drop-shadow, so nothing
    pale is painted inside the canvas. Rendered only while it is on screen;
-   Vendored: vendor/three.module.js (r169), assets/space/sun.jpg. */
+   Vendored: vendor/three.module.js (r169), assets/space/sun.webp. */
 import * as THREE from "./vendor/three.module.js";
 
 const host = document.querySelector("[data-sun]");
@@ -22,7 +22,7 @@ if (host) {
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
   camera.position.set(0, 0, 8.8);
 
-  const map = new THREE.TextureLoader().load("assets/space/sun.jpg", () => draw());
+  const map = new THREE.TextureLoader().load("assets/space/sun.webp", () => draw());
   map.anisotropy = 4;
 
   const material = new THREE.ShaderMaterial({
@@ -65,6 +65,10 @@ if (host) {
   scene.add(sun);
 
   const draw = () => renderer.render(scene, camera);
+  // a lost GL context (GPU reset, too many contexts) must be allowed to come back; three re-uploads on restore
+  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (raf) { cancelAnimationFrame(raf); raf = 0; } });
+  canvas.addEventListener("webglcontextrestored", () => { sync(); draw(); });
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
   const resize = () => {
     const w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
@@ -81,7 +85,7 @@ if (host) {
     raf = requestAnimationFrame(loop);
     const dt = prev ? Math.min(0.05, (t - prev) / 1000) : 0;
     prev = t;
-    sun.rotation.y += dt * 0.055;
+    if (!still.matches) sun.rotation.y += dt * 0.055;
     draw();
   };
   const sync = () => {
