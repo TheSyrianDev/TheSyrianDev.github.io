@@ -1,17 +1,6 @@
 /* Omar Barood, TheSyrianDev. One dark theme; gold primary accent, cool complementary accent.
    Palette ratio (reel 6/8): 60% base (ink on bg), 30% surface (bg-2/bg-3), 10% accent. */
 
-/* grain overlay (reel 3): subtle film grain over the whole page */
-body::before {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2;
-  opacity: 0.04; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.7'/></svg>");
-  background-size: 220px 220px;
-}
-:root[data-theme="light"] body::before { opacity: 0.03; mix-blend-mode: multiply; }
-@media (prefers-reduced-motion: reduce) { body::before { display: none; } }
-
-
 :root {
   color-scheme: dark;
 
@@ -79,11 +68,12 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
 .skip:focus { top: var(--s-sm); }
 
 /* ---------- header ---------- */
+/* clear over the sky; a soft frost (.top::before) fades in once the page scrolls.
+   It overlaps the first section by its own height so the hero shows behind it. */
 .top {
-  position: sticky; top: 0; z-index: 5;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--rule);
+  position: sticky; top: 0; z-index: 5; isolation: isolate;
+  margin-bottom: calc(-3.75rem - 1px);
+  border-bottom: 1px solid transparent;
 }
 .top-in { display: flex; align-items: center; justify-content: space-between; gap: var(--s-md); min-height: 3.75rem; }
 .top-end { display: flex; align-items: center; gap: var(--s-md); }
@@ -91,7 +81,7 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
 .who img { width: 2rem; height: 2rem; border-radius: 50%; }
 .who span { color: var(--ink-3); font-weight: 400; font-family: var(--font-mono); font-size: var(--text-sm); }
 .top-nav { display: flex; gap: var(--s-lg); font-size: var(--text-sm); }
-.top-nav a { text-decoration: none; color: var(--ink-2); padding-block: var(--s-xs); }
+.top-nav a { text-decoration: none; color: var(--ink-2); padding: var(--s-xs) 0.15rem; }
 .top-nav a:hover, .top-nav a[aria-current="page"] { color: var(--ink); }
 .top-nav a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--gold); }
 
@@ -209,8 +199,8 @@ a:hover { color: var(--gold-2); text-decoration-color: var(--gold); }
 .rules h3 { font-size: var(--text-lg); margin-bottom: var(--s-xs); }
 .rules p { color: var(--ink-2); font-size: var(--text-sm); }
 
-.proj { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--s-2xl); padding-block: var(--s-2xl); border-top: 1px solid var(--rule); }
-.proj:first-of-type { border-top: 0; padding-top: 0; }
+.proj { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--s-2xl); padding-block: var(--s-2xl); }
+.proj:first-of-type { padding-top: 0; }
 .proj-id { display: grid; gap: var(--s-xs); align-content: start; }
 .proj-id h3 { font-size: var(--text-xl); }
 .proj-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-md); min-width: 0; }
@@ -433,10 +423,6 @@ body {
 :root[data-theme="light"] .hero-sub, :root[data-theme="light"] .hud { color: var(--ink); text-shadow: 0 0 12px rgba(255, 255, 255, 0.85); }
 .foot .credit { color: var(--ink-3); font-size: var(--text-xs, 0.75rem); }
 .foot .credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-/* top bar: clear over the hero, frosted glass once the page scrolls.
-   It overlaps the first section by its own height, so the hero shows behind it. */
-.top { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: transparent; margin-bottom: calc(-3.75rem - 1px); transition: background-color 250ms ease, border-color 250ms ease, backdrop-filter 250ms ease; }
-:root[data-scrolled] .top { background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); border-bottom-color: var(--rule); }
 :root[data-theme="light"]:not([data-scrolled]) .top-nav a, :root[data-theme="light"]:not([data-scrolled]) .who { color: var(--ink); text-shadow: 0 0 10px rgba(255, 255, 255, 0.9), 0 0 2px rgba(255, 255, 255, 0.8); }
 :root[data-theme="light"]:not([data-scrolled]) .who span { color: var(--ink-2); }
 
@@ -456,8 +442,6 @@ body { background: var(--bg); }
 .world .hud { opacity: clamp(0, calc(1 - var(--sp, 0) * 7), 1); position: absolute; left: auto; right: var(--gutter); bottom: 1.1rem; z-index: 1; color: var(--ink-2); text-shadow: 0 0 8px color-mix(in srgb, var(--bg) 80%, transparent); }
 :root[data-theme="light"] .world .hud { color: var(--ink-2); }
 
-/* the top bar is clear over the sky and frosts once the page moves */
-.top { margin-bottom: calc(-3.75rem - 1px); }
 
 /* hero: fills the first screen; the copy lags and fades, the monogram flies to the logo */
 .hero { position: relative; isolation: isolate; min-height: 100svh; padding-block: 6.5rem 4.5rem; }
@@ -508,12 +492,10 @@ body { background: var(--bg); }
 .nums { border-block: 0; padding-block: var(--s-xs); }
 .side li { border-top: 0; }
 .chips li { border-color: color-mix(in srgb, var(--ink) 20%, transparent); }
-.proj { border-top: 0; }
 
 /* 3D project entrance (reel-inspired): projects tilt in on reveal */
 :root.flow-on .proj[data-rv] { transform: perspective(900px) rotateX(8deg) translateY(1.5rem); transform-origin: top center; transition: opacity 1100ms var(--ease), translate 1100ms var(--ease), transform 1100ms var(--ease); translate: 0 0; }
 :root.flow-on .proj[data-rv].in { transform: perspective(900px) rotateX(0deg) translateY(0); }
-@media (prefers-reduced-motion: reduce) { :root.flow-on .proj[data-rv], :root.flow-on .proj[data-rv].in { transform: none; } }
 
 /* crosshair markers on section heads */
 .sect-head h2, .page-head h1 { position: relative; }
@@ -555,16 +537,12 @@ body { background: var(--bg); }
 :root.flow-on .marks li { opacity: 0; translate: 0 0.8rem; transition: opacity 800ms var(--ease), translate 800ms var(--ease); transition-delay: calc(var(--at, 0) * 12ms + 350ms); }
 :root.flow-on .log.in .marks li { opacity: 1; translate: 0 0; }
 
-:root[data-theme="light"] .top::before { content: ""; position: absolute; inset: 0 0 -1.5rem; z-index: -1; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--bg) 70%, transparent), transparent); }
-:root[data-theme="light"] .top { isolation: isolate; }
 
 /* =====================================================================
    Polish round: soft top bar, breathing room, hero glow, quieter pill,
    projects page head, name steps aside while the monogram flies past.
    ===================================================================== */
 /* top bar: no rule and no hard bottom edge; the frost and tint fade out downward */
-:root[data-scrolled] .top, :root[data-theme="light"] .top { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: transparent; }
-.top { isolation: isolate; }
 .top::before {
   content: ""; position: absolute; inset: 0 0 -2.6rem; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 250ms ease;
   background: linear-gradient(color-mix(in srgb, var(--bg) 82%, transparent), color-mix(in srgb, var(--bg) 46%, transparent) 55%, transparent);
@@ -572,9 +550,8 @@ body { background: var(--bg); }
   -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent);
 }
 :root[data-scrolled] .top::before { opacity: 1; }
+:root[data-theme="light"] .top::before { inset: 0 0 -1.5rem; background: linear-gradient(color-mix(in srgb, var(--bg) 70%, transparent), transparent); }
 :root[data-theme="light"]:not([data-scrolled]) .top::before { opacity: 1; backdrop-filter: none; -webkit-backdrop-filter: none; background: linear-gradient(color-mix(in srgb, var(--bg) 60%, transparent), transparent); }
-.top-nav a { padding-inline: 0.15rem; }
-.top-nav { gap: var(--s-lg); }
 
 /* hero: more air, and a soft gold glow behind the monogram (no edge: it falls to zero) */
 .hero h1 { line-height: 0.96; }
