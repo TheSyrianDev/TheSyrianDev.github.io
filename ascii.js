@@ -45,7 +45,10 @@
   };
   const pointerIn = (el) => {
     const p = { x: -1e4, y: -1e4, on: false };
+    let vis = false;
+    new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (!vis) p.on = false; }).observe(el);
     addEventListener("pointermove", (e) => {
+      if (!vis) return;   // read the rect only while the canvas is on screen
       const r = el.getBoundingClientRect();
       p.x = (e.clientX - r.left) / r.width; p.y = (e.clientY - r.top) / r.height;
       p.on = p.x > -0.2 && p.x < 1.2 && p.y > -0.2 && p.y < 1.2;
@@ -202,7 +205,7 @@
     canvas.className = "ascii-canvas"; canvas.setAttribute("aria-hidden", "true");
     host.append(canvas);
     const ctx = canvas.getContext("2d");
-    const TW = 2048, TH = 1024, N = 256;    // map (lon x lat) and the rendered disc size
+    const TW = 2048, TH = 1024, N = 160;    // map (lon x lat) and the rendered disc size
     let map = null;                          // the map, once it has loaded
     const pic = new Image();
     pic.onload = () => {
@@ -267,43 +270,54 @@
       ground([116, 110, 102], [64, 60, 56], [212, 206, 194], 4, 0.11, false),     // Callisto, cratered
     ];
     moons.forEach((m, i) => (m.skin = SKIN[i]));
+    /* the disc never changes shape, only the longitude under it: work out once,
+       per pixel, where it looks (latitude row, longitude offset) and how it is
+       lit, so each redraw is only the map lookup */
+    const G = { lon: new Float32Array(N * N), y0: new Uint16Array(N * N), fy: new Float32Array(N * N), sh: new Float32Array(N * N), a: new Uint8Array(N * N) };
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const X = ((x + 0.5) / N) * 2 - 1, Y = ((y + 0.5) / N) * 2 - 1, r2 = X * X + Y * Y, i = y * N + x;
+      if (r2 >= 1) continue;
+      const Z = Math.sqrt(1 - r2), yy = Y * ct - Z * st, zz = Y * st + Z * ct;
+      const lat = Math.asin(Math.max(-1, Math.min(1, -yy))), ty = (0.5 - lat / Math.PI) * (TH - 1);
+      G.lon[i] = Math.atan2(X, zz); G.y0[i] = Math.min(TH - 2, Math.floor(ty)); G.fy[i] = ty - Math.floor(ty);
+      const lit = Math.max(0, X * L[0] + Y * L[1] + Z * L[2]);
+      const limb = 0.35 + 0.65 * Math.pow(Z, 0.55);     // soft darkening toward the edge
+      const spec = Math.pow(Math.max(0, 2 * lit * Z - L[2]), 24) * 0.45;   // specular highlight
+      const rim = Math.pow(Math.max(0, 1 - Z), 3) * 0.18;                 // rim light
+      G.sh[i] = Math.min(1.2, (0.1 + 1.0 * Math.pow(lit, 0.8)) * limb + spec + rim);
+      G.a[i] = 255 * (1 - smooth(0.965, 1, Math.sqrt(r2)));  // anti-aliased rim
+    }
     const render = (spin) => {
       if (!map) return;
-      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-        const X = ((x + 0.5) / N) * 2 - 1, Y = ((y + 0.5) / N) * 2 - 1, r2 = X * X + Y * Y, o = (y * N + x) * 4;
-        if (r2 >= 1) { px[o + 3] = 0; continue; }
-        const Z = Math.sqrt(1 - r2), yy = Y * ct - Z * st, zz = Y * st + Z * ct;
-        const lat = Math.asin(Math.max(-1, Math.min(1, -yy))), lon = Math.atan2(X, zz) + spin;
-        const tx = ((lon / (Math.PI * 2)) % 1 + 1) % 1 * TW, ty = (0.5 - lat / Math.PI) * (TH - 1);
-        const xi = Math.floor(tx), fx = tx - xi, y0 = Math.min(TH - 2, Math.floor(ty)), fy = ty - y0;
+      const TAU = Math.PI * 2;
+      for (let i = 0, n = N * N; i < n; i++) {
+        const o = i * 4, a = G.a[i];
+        if (!a) { px[o + 3] = 0; continue; }
+        const tx = ((((G.lon[i] + spin) / TAU) % 1) + 1) % 1 * TW, xi = Math.floor(tx), fx = tx - xi, fy = G.fy[i], y0 = G.y0[i];
         const x0 = xi % TW, x1 = (x0 + 1) % TW;
         const m00 = (y0 * TW + x0) * 4, m10 = (y0 * TW + x1) * 4, m01 = ((y0 + 1) * TW + x0) * 4, m11 = ((y0 + 1) * TW + x1) * 4;
-        let r = 0, g = 0, b = 0;
-        for (let k = 0; k < 3; k++) {
-          const v = (map[m00 + k] * (1 - fx) + map[m10 + k] * fx) * (1 - fy) + (map[m01 + k] * (1 - fx) + map[m11 + k] * fx) * fy;
-          if (k === 0) r = v; else if (k === 1) g = v; else b = v;
-        }
-        const lit = Math.max(0, X * L[0] + Y * L[1] + Z * L[2]);
-        const limb = 0.35 + 0.65 * Math.pow(Z, 0.55);     // soft darkening toward the edge
-        const spec = Math.pow(Math.max(0, 2 * lit * Z - L[2]), 24) * 0.45;   // specular highlight
-        const rim = Math.pow(Math.max(0, 1 - Z), 3) * 0.18;                 // rim light
-        const sh = Math.min(1.2, (0.1 + 1.0 * Math.pow(lit, 0.8)) * limb + spec + rim);
-        const edge = 1 - smooth(0.965, 1, Math.sqrt(r2));  // anti-aliased rim
-        px[o] = Math.min(255, r * sh); px[o + 1] = Math.min(255, g * sh); px[o + 2] = Math.min(255, b * sh * 0.97); px[o + 3] = 255 * edge;
+        const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy, sh = G.sh[i];
+        px[o] = Math.min(255, (map[m00] * w00 + map[m10] * w10 + map[m01] * w01 + map[m11] * w11) * sh);
+        px[o + 1] = Math.min(255, (map[m00 + 1] * w00 + map[m10 + 1] * w10 + map[m01 + 1] * w01 + map[m11 + 1] * w11) * sh);
+        px[o + 2] = Math.min(255, (map[m00 + 2] * w00 + map[m10 + 2] * w10 + map[m01 + 2] * w01 + map[m11 + 2] * w11) * sh * 0.97);
+        px[o + 3] = a;
       }
       octx.putImageData(img, 0, 0);
     };
     /* a moon: a real sphere of its own, its ground turning once per orbit, lit
        by the same sun as the planet, with a thin airless limb */
-    const drawMoon = (d, R) => {
+    const drawMoon = (d, R, t) => {
       const rr = Math.max(2.5, d.m.size * R * (d.front ? 1.1 : 0.9));
       const S = Math.max(6, Math.ceil(rr * 2)), sk = d.m.skin;
-      if (!d.m.buf || d.m.buf.c.width !== S) {
+      if (!d.m.buf || d.m.buf.c.width !== S) {   // (a new size also drops the cached skin)
         const mc = document.createElement("canvas"); mc.width = mc.height = S;
         const mg = mc.getContext("2d");
         d.m.buf = { c: mc, g: mg, im: mg.createImageData(S, S) };
       }
       const { c: mc, g: mg, im } = d.m.buf, p = im.data, sd = sk.d;
+      // a moon turns once per orbit: the skin only needs redrawing about 8 times a second
+      if (d.m.buf.t !== undefined && t - d.m.buf.t < 120) { ctx.drawImage(mc, d.x - S / 2, d.y - S / 2, S, S); return; }
+      d.m.buf.t = t;
       for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
         const X = ((x + 0.5) / S) * 2 - 1, Y = ((y + 0.5) / S) * 2 - 1, r2 = X * X + Y * Y, o = (y * S + x) * 4;
         if (r2 >= 1) { p[o + 3] = 0; continue; }
@@ -327,7 +341,11 @@
     let last = -1e9;
     const frame = (t, dt) => {
       const resized = fit(canvas);
-      const W = canvas.width, H = canvas.height, R = Math.min(W, H) * 0.21, cx = W * 0.5, cy = H * 0.5;
+      const W = canvas.width, H = canvas.height, cx = W * 0.5, cy = H * 0.5;
+      // planet, haze and every moon (outermost orbit plus the moon's own radius) stay inside the canvas
+      const R = Math.min(W, H) * 0.2, PAD = 3 * (devicePixelRatio || 1);
+      const reach = Math.max(...moons.map((m) => m.o));   // outermost orbit, in planet radii before scaling
+      const ORB = Math.min(2.2, (Math.min(cx, cy) - PAD - 0.15 * R) / (reach * R));
       const time = t / 1000, spin = (time / TURN) * Math.PI * 2;
       ctx.clearRect(0, 0, W, H);
       const light = isLight();
@@ -341,16 +359,16 @@
         const ang = turn % (Math.PI * 2);
         return {
           m, turn, front: Math.sin(ang) > 0,
-          x: cx + Math.cos(ang) * m.o * R * 2.2,
-          y: cy + Math.sin(ang) * m.o * R * 0.18 - m.o * R * 0.05,
+          x: cx + Math.cos(ang) * m.o * R * ORB,
+          y: cy + Math.sin(ang) * m.o * R * ORB * 0.082 - m.o * R * 0.05,
         };
       };
       const ds = moons.map(place);
-      ds.filter((d) => !d.front).forEach((d) => drawMoon(d, R));
+      ds.filter((d) => !d.front).forEach((d) => drawMoon(d, R, t));
       if (t - last > 100 || resized) { last = t; render(spin); }
       ctx.imageSmoothingQuality = "medium";
       ctx.drawImage(off, cx - R, cy - R, R * 2, R * 2);
-      ds.filter((d) => d.front).forEach((d) => drawMoon(d, R));
+      ds.filter((d) => d.front).forEach((d) => drawMoon(d, R, t));
     };
     whileVisible(canvas, frame, 15);
   };
