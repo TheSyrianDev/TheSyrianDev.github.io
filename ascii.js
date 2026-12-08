@@ -68,7 +68,7 @@
      gives way to characters in the same colours, and they settle back into the
      picture behind it. Now and then a diagonal band does the same on its own. */
   const mark = (host) => {
-    const src = host.dataset.src || "assets/pfp.png";
+    const src = host.dataset.src || "/assets/pfp.png";
     const COLS = Math.max(44, Math.min(+host.dataset.cols || 120, Math.round((host.offsetWidth || host.getBoundingClientRect().width) / 3.2))), ROWS = Math.round(COLS / 1.8);
     const canvas = document.createElement("canvas");
     canvas.className = "ascii-canvas"; canvas.setAttribute("aria-hidden", "true");
@@ -79,7 +79,7 @@
 
     const pics = { dark: new Image(), light: new Image() };
     pics.dark.src = src;
-    pics.light.src = host.dataset.srcLight || "assets/pfp-inverted.png";
+    pics.light.src = host.dataset.srcLight || "/assets/pfp-inverted.png";
     const img = new Image();
     img.onload = () => {
       const S = 6, w = COLS * S, h = Math.round(ROWS * S * 1.8), SY = S * 1.8;
@@ -221,7 +221,7 @@
       o2.drawImage(pic, 0, 0, TW, TH);
       map = o2.getImageData(0, 0, TW, TH).data;
     };
-    pic.src = "assets/space/jupiter.webp";
+    pic.src = "/assets/space/jupiter.webp";
     function smooth(a, b, v) { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }
     const off = document.createElement("canvas"); off.width = off.height = N;
     const octx = off.getContext("2d"), img = octx.createImageData(N, N), px = img.data;

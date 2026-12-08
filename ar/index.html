@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عمر بارود، TheSyrianDev</title>
+<link rel="canonical" href="https://thesyriandev.github.io/ar/">
+<meta name="description" content="عمر بارود (TheSyrianDev): طالب ومطوّر. يبني برامج ذكاء اصطناعي تعمل على جهازك أولاً، بلغة Rust: Last AI وLastHarness وLastEngine وModel-Downloader.">
+<meta name="theme-color" content="#0e0d0b">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-64.png" sizes="64x64" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Omar Barood, TheSyrianDev">
+<meta property="og:title" content="Omar Barood, TheSyrianDev">
+<meta property="og:description" content="أبني ذكاءً اصطناعياً يعمل على جهازك. طالب ومطوّر؛ برامج ذكاء اصطناعي محلية بلغة Rust.">
+<meta property="og:url" content="https://thesyriandev.github.io/ar/">
+<meta property="og:locale" content="ar_SY">
+<meta property="og:image" content="https://thesyriandev.github.io/assets/og.jpg">
+<meta property="og:image:alt" content="عمر بارود، TheSyrianDev: شعار من حروف ASCII فوق سماء الليل.">
+<meta property="og:image:width" content="1392">
+<meta property="og:image:height" content="752">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Omar Barood, TheSyrianDev">
+<meta name="twitter:description" content="أبني ذكاءً اصطناعياً يعمل على جهازك. طالب ومطوّر؛ برامج ذكاء اصطناعي محلية بلغة Rust.">
+<meta name="twitter:image" content="https://thesyriandev.github.io/assets/og.jpg">
+<script>(function(){var d=document.documentElement,t,g;try{t=localStorage.getItem("tsd-theme");g=localStorage.getItem("tsd-lang")}catch(e){}var p=location.pathname,a=/^\/ar(\/|$)/.test(p);if((g==="ar"&&!a)||(g==="en"&&a)){p=p.replace(/\/index\.html$/,"/");location.replace((a?p.replace(/^\/ar/,"")||"/":"/ar"+p)+location.search+location.hash);return}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";d.dataset.theme=t;if(t==="dark"){var l=document.createElement("link");l.rel="preload";l.as="image";l.href="/assets/sky/night.webp";document.head.appendChild(l)}if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("flow-on")})();</script>
+<link rel="alternate" hreflang="en" href="https://thesyriandev.github.io/">
+<link rel="alternate" hreflang="ar" href="https://thesyriandev.github.io/ar/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">انتقل إلى المحتوى</a>
+
+<header class="top">
+  <div class="top-in wrap">
+    <a class="who" href="./"><img class="on-dark" src="/assets/pfp.png" alt="" width="32" height="32"><img class="on-light" src="/assets/pfp-inverted.png" alt="" width="32" height="32"><i class="who-txt"><b class="who-name">عمر بارود</b> <span>TheSyrianDev</span></i></a>
+    <div class="top-end">
+      <nav class="top-nav" aria-label="الموقع">
+        <a class="wide" href="./#log">السجل</a>
+        <a href="projects.html">المشاريع</a>
+        <a href="/LastSoft/">Last AI</a>
+        <a href="https://github.com/TheSyrianDev">GitHub</a>
+      </nav>
+      <a class="lang-btn" href="/" hreflang="en" lang="en" data-lang-switch="en" aria-label="English">EN</a>
+      <button class="theme-btn" type="button" data-theme-toggle aria-label="التبديل إلى المظهر الفاتح"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<div class="world" aria-hidden="true">
+  <canvas id="fx"></canvas>
+  <div class="hud"><span class="hud-tag">السماء / مباشر</span><span data-hud>az 000.0°  alt +00.0°</span></div>
+</div>
+
+<main id="main">
+    <section class="hero wrap" id="top" data-label="مرحباً">
+      <div class="hero-copy">
+        <h1 class="rise">أبني ذكاءً اصطناعياً يعمل على <span class="gold">جهازك</span>.</h1>
+        <p class="hero-sub rise rise-2">أنا عمر، طالب في الصف العاشر. منذ تشرين الأول أكتب <strong>Last AI</strong>: استوديو ومحرّكاً وأداة تنزيل، كلها بلغة Rust، وكلها تعمل دون إنترنت.</p>
+        <div class="hero-links rise rise-3">
+          <a class="pill pill-gold" href="/LastSoft/">تعرّف على Last AI</a>
+          <a class="pill" href="https://github.com/TheSyrianDev">GitHub</a>
+        </div>
+      </div>
+      <div class="mark rise" role="img" aria-label="شعار OMAR.">
+        <span class="mark-art" data-ascii="mark" data-cols="120"><img class="on-dark" src="/assets/pfp.png" alt="" width="360" height="360"><img class="on-light" src="/assets/pfp-inverted.png" alt="" width="360" height="360"></span>
+        <p class="hero-name" aria-hidden="true"><b>عمر بارود</b> <span>TheSyrianDev</span></p>
+      </div>
+    </section>
+
+  <section class="sect wrap" id="log" data-label="السجل" data-rule="السجل">
+    <div class="sect-head" data-rv>
+      <h2>ثمانية أسابيع من الإيداعات.</h2>
+      <p>كل مربع يوم من الإيداعات العامة على GitHub. كلما كان أسطع، كانت الإيداعات أكثر.</p>
+    </div>
+    <div class="log" data-rv>
+      <div class="heat-wrap">
+        <ol class="heat" aria-label="الإيداعات كل يوم من 11 تشرين الأول إلى 5 كانون الأول">
+          <li style="--i:0" class="d l3" title="11 تشرين الأول: 34 إيداعاً" aria-label="11 تشرين الأول: 34 إيداعاً"></li>
+          <li style="--i:1" class="d l3" title="12 تشرين الأول: 25 إيداعاً" aria-label="12 تشرين الأول: 25 إيداعاً"></li>
+          <li style="--i:2" class="d l2" title="13 تشرين الأول: 6 إيداعات" aria-label="13 تشرين الأول: 6 إيداعات"></li>
+          <li style="--i:3" class="d l0" title="14 تشرين الأول: 0 إيداعاً" aria-label="14 تشرين الأول: 0 إيداعاً"></li>
+          <li style="--i:4" class="d l0" title="15 تشرين الأول: 0 إيداعاً" aria-label="15 تشرين الأول: 0 إيداعاً"></li>
+          <li style="--i:5" class="d l2" title="16 تشرين الأول: 12 إيداعاً" aria-label="16 تشرين الأول: 12 إيداعاً"></li>
+          <li style="--i:6" class="d l2" title="17 تشرين الأول: 8 إيداعات" aria-label="17 تشرين الأول: 8 إيداعات"></li>
+          <li style="--i:7" class="d l1" title="18 تشرين الأول: 2 إيداعان" aria-label="18 تشرين الأول: 2 إيداعان"></li>
+          <li style="--i:8" class="d l0" title="19 تشرين الأول: 0 إيداعاً" aria-label="19 تشرين الأول: 0 إيداعاً"></li>
+          <li style="--i:9" class="d l0" title="20 تشرين الأول: 0 إيداعاً" aria-label="20 تشرين الأول: 0 إيداعاً"></li>
+          <li style="--i:10" class="d l0" title="21 تشرين الأول: 0 إيداعاً" aria-label="21 تشرين الأول: 0 إيداعاً"></li>
+          <li style="--i:11" class="d l0" title="22 تشرين الأول: 0 إيداعاً" aria-label="22 تشرين الأول: 0 إيداعاً"></li>
+          <li style="--i:12" class="d l0" title="23 تشرين الأول: 0 إيداعاً" aria-label="23 تشرين الأول: 0 إيداعاً"></li>
+          <li style="--i:13" class="d l0" title="24 تشرين الأول: 0 إيداعاً" aria-label="24 تشرين الأول: 0 إيداعاً"></li>
+          <li style="--i:14" class="d l0" title="25 تشرين الأول: 0 إيداعاً" aria-label="25 تشرين الأول: 0 إيداعاً"></li>
+          <li style="--i:15" class="d l0" title="26 تشرين الأول: 0 إيداعاً" aria-label="26 تشرين الأول: 0 إيداعاً"></li>
+          <li style="--i:16" class="d l0" title="27 تشرين الأول: 0 إيداعاً" aria-label="27 تشرين الأول: 0 إيداعاً"></li>
+          <li style="--i:17" class="d l0" title="28 تشرين الأول: 0 إيداعاً" aria-label="28 تشرين الأول: 0 إيداعاً"></li>
+          <li style="--i:18" class="d l0" title="29 تشرين الأول: 0 إيداعاً" aria-label="29 تشرين الأول: 0 إيداعاً"></li>
+          <li style="--i:19" class="d l0" title="30 تشرين الأول: 0 إيداعاً" aria-label="30 تشرين الأول: 0 إيداعاً"></li>
+          <li style="--i:20" class="d l0" title="31 تشرين الأول: 0 إيداعاً" aria-label="31 تشرين الأول: 0 إيداعاً"></li>
+          <li style="--i:21" class="d l0" title="1 تشرين الثاني: 0 إيداعاً" aria-label="1 تشرين الثاني: 0 إيداعاً"></li>
+          <li style="--i:22" class="d l1" title="2 تشرين الثاني: 1 إيداع" aria-label="2 تشرين الثاني: 1 إيداع"></li>
+          <li style="--i:23" class="d l2" title="3 تشرين الثاني: 12 إيداعاً" aria-label="3 تشرين الثاني: 12 إيداعاً"></li>
+          <li style="--i:24" class="d l3" title="4 تشرين الثاني: 22 إيداعاً" aria-label="4 تشرين الثاني: 22 إيداعاً"></li>
+          <li style="--i:25" class="d l2" title="5 تشرين الثاني: 6 إيداعات" aria-label="5 تشرين الثاني: 6 إيداعات"></li>
+          <li style="--i:26" class="d l1" title="6 تشرين الثاني: 3 إيداعات" aria-label="6 تشرين الثاني: 3 إيداعات"></li>
+          <li style="--i:27" class="d l2" title="7 تشرين الثاني: 15 إيداعاً" aria-label="7 تشرين الثاني: 15 إيداعاً"></li>
+          <li style="--i:28" class="d l0" title="8 تشرين الثاني: 0 إيداعاً" aria-label="8 تشرين الثاني: 0 إيداعاً"></li>
+          <li style="--i:29" class="d l0" title="9 تشرين الثاني: 0 إيداعاً" aria-label="9 تشرين الثاني: 0 إيداعاً"></li>
+          <li style="--i:30" class="d l0" title="10 تشرين الثاني: 0 إيداعاً" aria-label="10 تشرين الثاني: 0 إيداعاً"></li>
+          <li style="--i:31" class="d l2" title="11 تشرين الثاني: 15 إيداعاً" aria-label="11 تشرين الثاني: 15 إيداعاً"></li>
+          <li style="--i:32" class="d l4" title="12 تشرين الثاني: 41 إيداعاً" aria-label="12 تشرين الثاني: 41 إيداعاً"></li>
+          <li style="--i:33" class="d l4" title="13 تشرين الثاني: 144 إيداعاً" aria-label="13 تشرين الثاني: 144 إيداعاً"></li>
+          <li style="--i:34" class="d l1" title="14 تشرين الثاني: 2 إيداعان" aria-label="14 تشرين الثاني: 2 إيداعان"></li>
+          <li style="--i:35" class="d l2" title="15 تشرين الثاني: 6 إيداعات" aria-label="15 تشرين الثاني: 6 إيداعات"></li>
+          <li style="--i:36" class="d l3" title="16 تشرين الثاني: 16 إيداعاً" aria-label="16 تشرين الثاني: 16 إيداعاً"></li>
+          <li style="--i:37" class="d l2" title="17 تشرين الثاني: 15 إيداعاً" aria-label="17 تشرين الثاني: 15 إيداعاً"></li>
+          <li style="--i:38" class="d l2" title="18 تشرين الثاني: 12 إيداعاً" aria-label="18 تشرين الثاني: 12 إيداعاً"></li>
+          <li style="--i:39" class="d l1" title="19 تشرين الثاني: 3 إيداعات" aria-label="19 تشرين الثاني: 3 إيداعات"></li>
+          <li style="--i:40" class="d l0" title="20 تشرين الثاني: 0 إيداعاً" aria-label="20 تشرين الثاني: 0 إيداعاً"></li>
+          <li style="--i:41" class="d l2" title="21 تشرين الثاني: 10 إيداعات" aria-label="21 تشرين الثاني: 10 إيداعات"></li>
+          <li style="--i:42" class="d l3" title="22 تشرين الثاني: 17 إيداعاً" aria-label="22 تشرين الثاني: 17 إيداعاً"></li>
+          <li style="--i:43" class="d l0" title="23 تشرين الثاني: 0 إيداعاً" aria-label="23 تشرين الثاني: 0 إيداعاً"></li>
+          <li style="--i:44" class="d l0" title="24 تشرين الثاني: 0 إيداعاً" aria-label="24 تشرين الثاني: 0 إيداعاً"></li>
+          <li style="--i:45" class="d l0" title="25 تشرين الثاني: 0 إيداعاً" aria-label="25 تشرين الثاني: 0 إيداعاً"></li>
+          <li style="--i:46" class="d l0" title="26 تشرين الثاني: 0 إيداعاً" aria-label="26 تشرين الثاني: 0 إيداعاً"></li>
+          <li style="--i:47" class="d l0" title="27 تشرين الثاني: 0 إيداعاً" aria-label="27 تشرين الثاني: 0 إيداعاً"></li>
+          <li style="--i:48" class="d l0" title="28 تشرين الثاني: 0 إيداعاً" aria-label="28 تشرين الثاني: 0 إيداعاً"></li>
+          <li style="--i:49" class="d l0" title="29 تشرين الثاني: 0 إيداعاً" aria-label="29 تشرين الثاني: 0 إيداعاً"></li>
+          <li style="--i:50" class="d l3" title="30 تشرين الثاني: 17 إيداعاً" aria-label="30 تشرين الثاني: 17 إيداعاً"></li>
+          <li style="--i:51" class="d l2" title="1 كانون الأول: 14 إيداعاً" aria-label="1 كانون الأول: 14 إيداعاً"></li>
+          <li style="--i:52" class="d l3" title="2 كانون الأول: 23 إيداعاً" aria-label="2 كانون الأول: 23 إيداعاً"></li>
+          <li style="--i:53" class="d l3" title="3 كانون الأول: 16 إيداعاً" aria-label="3 كانون الأول: 16 إيداعاً"></li>
+          <li style="--i:54" class="d l0" title="4 كانون الأول: 0 إيداعاً" aria-label="4 كانون الأول: 0 إيداعاً"></li>
+          <li style="--i:55" class="d pre" aria-hidden="true"></li>
+        </ol>
+        <div class="heat-months" aria-hidden="true"><span style="grid-column:1 / span 3">تشرين الأول</span><span style="grid-column:4 / span 5">تشرين الثاني</span></div>
+        <div class="heat-key" aria-hidden="true">أقل <i class="k0"></i><i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i> أكثر</div>
+        <p class="heat-total">497 إيداعاً <span>في 27 يوماً، من 11 تشرين الأول إلى 5 كانون الأول</span></p>
+      </div>
+      <ol class="marks">
+        <li class="big" style="--at:0"><time datetime="2026-10-10">10 تشرين الأول</time><p>أول إيداع: مواصفات وخطة عمل للأداة التي أصبحت Last AI.</p></li>
+        <li style="--at:26"><time datetime="2026-11-05">5 تشرين الثاني</time><p>بداية LastEngine، مكتوب من الأوراق البحثية والمواصفات، دون شيفرة منقولة.</p></li>
+        <li style="--at:32"><time datetime="2026-11-11">11 تشرين الثاني</time><p>بداية Model-Downloader.</p></li>
+        <li class="big" style="--at:33"><time datetime="2026-11-12">12 تشرين الثاني</time><p>LastEngine v0.1.0 يتفوّق على llama.cpp في قراءة الطلب لنموذج 35B على بطاقة رسوميات حاسوب محمول بذاكرة 4 GB.</p></li>
+        <li style="--at:34"><time datetime="2026-11-13">13 تشرين الثاني</time><p>أكثر الأيام عملاً: 144 إيداعاً عاماً، منها تغيير الاسم إلى Last AI في كل المستودعات.</p></li>
+        <li class="big" style="--at:37"><time datetime="2026-11-16">16 تشرين الثاني</time><p>صدور Last AI 0.1.0-alpha.3 لأنظمة Linux وWindows وmacOS.</p></li>
+        <li style="--at:42"><time datetime="2026-11-21">21 تشرين الثاني</time><p>تغيير اسم الملفات التنفيذية والمجلدات إلى <code>lai</code>.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sect wrap" id="work" data-label="العمل" data-rule="العمل">
+    <div class="sect-head" data-rv>
+      <h2>ما الذي أبنيه.</h2>
+      <p>تطبيق واحد، وثلاث أدوات احتاجها وتعمل كلٌّ منها وحدها أيضاً.</p>
+    </div>
+    <article class="flag" data-rv>
+      <div class="flag-text">
+        <div class="flag-id"><img class="on-dark" src="/assets/lastai/lastai-mark.webp" alt="" width="56" height="56"><img class="on-light" src="/assets/lastai/lastai-mark-light.webp" alt="" width="56" height="56"><div><h3>Last AI</h3><span class="state"><b>ألفا</b> <bdi dir="ltr">0.1.0-alpha.3</bdi></span></div></div>
+        <p>استوديو ذكاء اصطناعي لحاسوب واحد. يجد النماذج التي تناسب جهازك، ويشغّلها، ويسلّم أهدافك إلى أقسام: قائد يخطّط ويتحقّق، وعمّال ينفّذ كلٌّ منهم خطوة واحدة.</p>
+        <div class="nums">
+          <div><b>20</b><span>حزمة Rust</span></div>
+          <div><b>74.6k</b><span>سطر</span></div>
+          <div><b>361</b><span>اختبار</span></div>
+          <div><b>~120 MB</b><span>ذاكرة عند الخمول</span></div>
+        </div>
+        <div class="links"><a href="/LastSoft/">الموقع</a><a href="/LastSoft/docs/lastai.html">التوثيق</a><a href="https://github.com/TheSyrianDev/LastAI">الشيفرة</a></div>
+      </div>
+      <figure class="flag-team" data-par="0.07">
+        <img class="on-dark" src="/assets/lastai/lastai-team.webp" alt="كرة قائدة تسلّم بطاقات الخطوات إلى أربع كرات عاملة، كلٌّ منها تحمل أداة." width="1200" height="562" loading="lazy"><img class="on-light" src="/assets/lastai/lastai-team-light.webp" alt="" width="1200" height="562" loading="lazy">
+        <figcaption>قسم واحد: القائد يخطّط ويتحقّق، وكل عامل يأخذ خطوة واحدة.</figcaption>
+      </figure>
+    </article>
+    <div class="tools">
+      <article class="tool" data-rv>
+        <div class="tool-head"><h3><a href="projects.html#lastengine">LastEngine</a></h3><span class="state"><b>v0.1.0</b> · قيد التطوير</span></div>
+        <p>محرّك تشغيل نماذج بلغة Rust وCUDA، لنماذج مزيج الخبراء (MoE) على بطاقات الرسوميات الصغيرة.</p>
+        <p class="stat"><b>817</b> مقابل 336 tok/s في قراءة الطلب أمام llama.cpp، على RTX 3050 4 GB</p>
+      </article>
+      <article class="tool" data-rv>
+        <div class="tool-head"><h3><a href="projects.html#lastharness">LastHarness</a></h3><span class="state"><b>ألفا</b></span></div>
+        <p>منصّة الوكلاء وحدها: أقسام من العمّال، مع أي خادم متوافق مع OpenAI.</p>
+        <p class="stat"><b>18</b> حزمة، للطرفية وتطبيق سطح المكتب</p>
+      </article>
+      <article class="tool" data-rv>
+        <div class="tool-head"><h3><a href="projects.html#model-downloader">Model-Downloader</a></h3><span class="state"><b>بيتا</b> · <bdi dir="ltr">0.4.0-rc.1</bdi></span></div>
+        <p>تنزيلات يمكن استئنافها ويُتحقَّق منها، من Hugging Face وModelScope. لا يغيّر المصدر دون علمك.</p>
+        <p class="stat"><b>sha256</b> مُتحقَّق منه، <code>mdl</code></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sect wrap" id="about" data-label="عنّي" data-rule="عنّي">
+    <div class="about">
+      <div class="prose" data-rv>
+        <p>أتعلّم البرمجة منذ سبع سنوات، غالباً ببناء الأشياء وقراءة شيفرة الآخرين.</p>
+        <p>الخيط الذي يجمع ذلك كله هو الذكاء الاصطناعي: كيف تتصرّف النماذج فعلاً، وأين تتعثّر، والتمديدات التي تجعل نموذجاً يعمل بفائدة على جهاز عادي بدلاً من خادم شخص آخر.</p>
+        <p>أعمل أيضاً في الدعم الفني. هناك تعلّمت الفرق بين ميزة موجودة وشخص يستطيع استخدامها فعلاً، ويظهر ذلك في ما أبنيه: إعدادات افتراضية مشروحة، وأخطاء بأسماء واضحة، ولا شيء يتّصل بأي خادم من وراء ظهرك.</p>
+      </div>
+      <div class="side" data-rv>
+        <div>
+          <h3>اللغات</h3>
+          <ul class="chips"><li>العربية</li><li>التركية</li><li>الإنجليزية</li></ul>
+        </div>
+        <div>
+          <h3>أعمل في</h3>
+          <ul class="chips"><li>Rust</li><li>CUDA</li><li>Linux</li><li>Windows</li><li>النماذج المحلية</li><li>الوكلاء</li></ul>
+        </div>
+        <div>
+          <h3>الدراسة</h3>
+          <p>المرحلة الثانوية، الصف العاشر.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sect wrap" id="contact" data-label="تواصل" data-rule="تواصل">
+    <div class="contact-grid">
+    <div class="contact" data-rv>
+      <h2>قل مرحباً.</h2>
+      <a class="mail" href="mailto:omarbarood64@gmail.com">omarbarood64@gmail.com</a>
+      <button class="copy-btn" type="button" data-copy="omarbarood64@gmail.com" aria-label="نسخ عنوان البريد" data-copied="نُسخ">نسخ</button>
+      <p>البريد هو الأسرع. لخطأ أو فكرة عن مشروع، افتح مشكلة (issue) في مستودعه.</p>
+    </div>
+    <div class="planet" data-rv aria-hidden="true">
+      <div class="orb-night" data-ascii="jupiter"></div>
+      <div class="orb-day" data-sun></div>
+    </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <span>عمر بارود، 2026</span>
+  <small class="credit">المشتري: <a href="https://photojournal.jpl.nasa.gov/catalog/PIA07782">NASA/JPL/Space Science Institute</a>، ملكية عامة. سماء الليل: <a href="https://www.eso.org/public/images/eso0932a/">ESO/S. Brunier</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. سماء النهار: <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky">Poly Haven</a>، CC0. الشمس: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</small>
+  <nav aria-label="أسفل الصفحة">
+    <a href="projects.html">المشاريع</a>
+    <a href="/LastSoft/">Last AI</a>
+    <a href="https://github.com/TheSyrianDev">GitHub</a>
+    <button class="prefs-open" type="button" data-prefs-open>التفضيلات</button>
+  </nav>
+</footer>
+<script src="/story.js" defer></script>
+<script src="/theme.js" defer></script>
+<script src="/prefs.js" defer></script>
+<script src="/heatmap.js" defer></script>
+<script src="/fx.js" defer></script>
+<script src="/ascii.js" defer></script>
+</body>
+</html>

@@ -16,11 +16,13 @@
     sun = true;
     import("./sun.js").catch(() => {});
   };
+  const ar = root.lang === "ar";
   const apply = (t) => {
     if (t === "light") loadSun();
     root.dataset.theme = t;
     if (meta) meta.content = t === "light" ? "#f3eee3" : "#0e0d0b";
-    if (btn) btn.setAttribute("aria-label", t === "light" ? "Switch to dark theme" : "Switch to light theme");
+    if (btn) btn.setAttribute("aria-label", ar ? (t === "light" ? "التبديل إلى المظهر الداكن" : "التبديل إلى المظهر الفاتح")
+                                           : (t === "light" ? "Switch to dark theme" : "Switch to light theme"));
     document.dispatchEvent(new CustomEvent("themechange", { detail: t }));
   };
   apply(root.dataset.theme === "light" ? "light" : "dark");
@@ -29,6 +31,12 @@
     saved = root.dataset.theme === "light" ? "dark" : "light";
     try { localStorage.setItem("tsd-theme", saved); } catch {}
     apply(saved);
+  });
+  /* the preferences sheet: "auto" follows the system again, light or dark is fixed */
+  document.addEventListener("themeset", (e) => {
+    const t = e.detail;
+    saved = t === "light" || t === "dark" ? t : null;
+    apply(saved || (sys.matches ? "light" : "dark"));
   });
 })();
 

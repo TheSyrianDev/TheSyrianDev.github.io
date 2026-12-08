@@ -17,7 +17,12 @@
   const heat = document.querySelector(".heat");
   if (!heat) return;
 
-  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const AR = document.documentElement.lang === "ar";
+  // Arabic uses the Levantine month names, as in Syria
+  const MONTHS = AR
+    ? ["كانون الثاني","شباط","آذار","نيسان","أيار","حزيران","تموز","آب","أيلول","تشرين الأول","تشرين الثاني","كانون الأول"]
+    : ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const nCommits = (n) => AR ? `${n} ${n === 1 ? "إيداع" : n === 2 ? "إيداعان" : n <= 10 && n > 2 ? "إيداعات" : "إيداعاً"}` : `${n} commit${n === 1 ? "" : "s"}`;
   function iso(d) { return d.toISOString().slice(0, 10); }
   // commit dates carry the author's UTC offset; bucket them by UTC day like the window
   function utcDay(s) { const d = new Date(s); return isNaN(d) ? "" : iso(d); }
@@ -54,7 +59,7 @@
       const n = Number(counts[key]) || 0;
       const future = d > todayUTC;
       const cls = future ? "d pre" : `d l${level(n)}`;
-      const title = future ? "" : `${short(d)}: ${n} commit${n === 1 ? "" : "s"}`;
+      const title = future ? "" : `${short(d)}: ${nCommits(n)}`;
       return `<li style="--i:${i}" class="${cls}" title="${title}"${future ? "" : ` aria-label="${title}"`}></li>`;
     });
     heat.innerHTML = cells.join("");
@@ -80,10 +85,12 @@
     const active = vals.filter(n => n > 0).length;
     const totalEl = document.querySelector(".heat-total");
     if (totalEl) {
-      totalEl.innerHTML = `${total} commits <span>on ${active} days, ${short(days[0])} to ${short(days[days.length - 1])}</span>`;
-      if (meta.unavailable) totalEl.insertAdjacentHTML("beforeend", `<span>Live count unavailable, showing the last saved data.</span>`);
+      totalEl.innerHTML = AR
+        ? `${total} إيداعاً <span>في ${active} يوماً، من ${short(days[0])} إلى ${short(days[days.length - 1])}</span>`
+        : `${total} commits <span>on ${active} days, ${short(days[0])} to ${short(days[days.length - 1])}</span>`;
+      if (meta.unavailable) totalEl.insertAdjacentHTML("beforeend", AR ? `<span>العدد المباشر غير متاح، هذه آخر بيانات محفوظة.</span>` : `<span>Live count unavailable, showing the last saved data.</span>`);
     }
-    heat.setAttribute("aria-label", `Public commits per day from ${short(days[0])} to ${short(days[days.length - 1])}`);
+    heat.setAttribute("aria-label", AR ? `الإيداعات العامة كل يوم من ${short(days[0])} إلى ${short(days[days.length - 1])}` : `Public commits per day from ${short(days[0])} to ${short(days[days.length - 1])}`);
   }
 
   function readCache() {

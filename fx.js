@@ -63,7 +63,7 @@
      the stars. Night: the Milky Way, ESO/S. Brunier (CC BY 4.0). Day: a partly
      cloudy sky, Poly Haven "Kloofendal 48d Partly Cloudy" (CC0). */
   const load = (src) => { const i = new Image(); i.decoding = "async"; i.src = src; return i; };
-  const pics = { night: load("assets/sky/night.webp"), day: load("assets/sky/day.webp") };
+  const pics = { night: load("/assets/sky/night.webp"), day: load("/assets/sky/day.webp") };
   const ready = (i) => i.complete && i.naturalWidth > 0;
   const layer = (pic, alpha, yaw, pitch, tilt, frac) => {
     if (alpha < 0.004 || !ready(pic)) return;

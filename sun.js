@@ -22,7 +22,7 @@ if (host) {
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
   camera.position.set(0, 0, 8.8);
 
-  const map = new THREE.TextureLoader().load("assets/space/sun.webp", () => draw());
+  const map = new THREE.TextureLoader().load("/assets/space/sun.webp", () => draw());
   map.anisotropy = 4;
 
   const material = new THREE.ShaderMaterial({

@@ -23,7 +23,9 @@
 <meta name="twitter:title" content="Projects, Omar Barood">
 <meta name="twitter:description" content="One app, and the tools it needed. Rust, offline, open source.">
 <meta name="twitter:image" content="https://thesyriandev.github.io/assets/og.jpg">
-<script>(function(){var t;try{t=localStorage.getItem("tsd-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;if(t==="dark"){var l=document.createElement("link");l.rel="preload";l.as="image";l.href="assets/sky/night.webp";document.head.appendChild(l)}if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("flow-on")})();</script>
+<script>(function(){var d=document.documentElement,t,g;try{t=localStorage.getItem("tsd-theme");g=localStorage.getItem("tsd-lang")}catch(e){}var p=location.pathname,a=/^\/ar(\/|$)/.test(p);if((g==="ar"&&!a)||(g==="en"&&a)){p=p.replace(/\/index\.html$/,"/");location.replace((a?p.replace(/^\/ar/,"")||"/":"/ar"+p)+location.search+location.hash);return}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";d.dataset.theme=t;if(t==="dark"){var l=document.createElement("link");l.rel="preload";l.as="image";l.href="/assets/sky/night.webp";document.head.appendChild(l)}if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("flow-on")})();</script>
+<link rel="alternate" hreflang="en" href="https://thesyriandev.github.io/projects.html">
+<link rel="alternate" hreflang="ar" href="https://thesyriandev.github.io/ar/projects.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
@@ -42,6 +44,7 @@
         <a href="/LastSoft/">Last AI</a>
         <a href="https://github.com/TheSyrianDev">GitHub</a>
       </nav>
+      <a class="lang-btn" href="/ar/projects.html" hreflang="ar" lang="ar" data-lang-switch="ar" aria-label="العربية">ع</a>
       <button class="theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>
     </div>
   </div>
@@ -148,10 +151,12 @@ lai-gui</p>
     <a href="projects.html">Projects</a>
     <a href="/LastSoft/">Last AI</a>
     <a href="https://github.com/TheSyrianDev">GitHub</a>
+    <button class="prefs-open" type="button" data-prefs-open>Preferences</button>
   </nav>
 </footer>
 <script src="story.js" defer></script>
 <script src="theme.js" defer></script>
+<script src="prefs.js" defer></script>
 <script src="fx.js" defer></script>
 <script src="ascii.js" defer></script>
 </body>

@@ -664,3 +664,86 @@ a, button, .pill { -webkit-tap-highlight-color: transparent; touch-action: manip
   .theme-btn:hover { color: var(--ink-2); border-color: var(--rule-2); }
   .flag a:hover, .proj a:hover { color: inherit; }
 }
+
+/* ---------- Arabic, right to left ----------
+   The Arabic pages (ar/) set <html lang="ar" dir="rtl">. Fonts: Readex Pro for
+   headings, IBM Plex Sans Arabic for text; Latin words inside keep their own
+   faces. Arabic is never tracked tighter, so the negative letter-spacing goes.
+   The side furniture (rail, section pill, section marks, corner brackets) moves
+   to the right edge, where an Arabic reader starts. */
+:root[lang="ar"] {
+  --font-display: "Readex Pro", "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Arabic", "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", "IBM Plex Sans Arabic", ui-monospace, monospace;
+}
+:root[lang="ar"] body { line-height: 1.75; }
+:root[lang="ar"] :is(h1, h2, h3, .hero h1, .page-head h1, .sect-head h2, .heat-total, .mail) { letter-spacing: 0; }
+:root[lang="ar"] .hero h1 { line-height: 1.12; }
+:root[lang="ar"] .page-head h1 { line-height: 1.15; }
+:root[lang="ar"] :is(.sect-mark, .flabel) { letter-spacing: 0; }
+:root[dir="rtl"] .skip { left: auto; right: var(--s-md); }
+:root[dir="rtl"] .marks { border-left: 0; border-right: 1px solid var(--rule-2); }
+:root[dir="rtl"] .marks li::before { left: auto; right: -4px; }
+:root[dir="rtl"] .points li::before { left: auto; right: 0; }
+:root[dir="rtl"] .marks li { padding: var(--s-xs) var(--s-lg) var(--s-xs) 0; }
+:root[lang="ar"] .marks li { grid-template-columns: 7.5rem minmax(0, 1fr); }
+:root[lang="ar"] .marks time { white-space: nowrap; }
+@media (max-width: 640px) { :root[lang="ar"] .marks li { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; } }
+:root[dir="rtl"] .points li { padding: var(--s-xs) var(--s-lg) var(--s-xs) 0; }
+:root[dir="rtl"] .sect-mark span::before { margin-right: 0; margin-left: 0.7em; }
+@media (min-width: 1360px) { :root[dir="rtl"] .sect-mark { left: auto; right: -2.9rem; align-items: flex-end; } }
+:root[dir="rtl"] :is(.sect-head h2, .page-head h1)::before { left: auto; right: -1.1rem; border-width: 1px 1px 0 0; }
+:root[dir="rtl"] :is(.sect-head h2, .page-head h1)::after { right: auto; left: -0.6rem; border-width: 0 0 1px 1px; }
+@media (max-width: 640px) {
+  :root[dir="rtl"] :is(.sect-head h2, .page-head h1)::before { right: -0.7rem; }
+  :root[dir="rtl"] :is(.sect-head h2, .page-head h1)::after { left: -0.2rem; }
+}
+:root[dir="rtl"] .rail { left: auto; right: 0.9rem; }
+:root[dir="rtl"] .tick { left: auto; right: -3px; }
+:root[dir="rtl"] .flabel { left: auto; right: 1.4rem; }
+:root[dir="rtl"] .fl em { margin-right: 0; margin-left: 0.7em; }
+:root[dir="rtl"] .world .hud { right: auto; left: var(--gutter); }
+@media (max-width: 640px) { :root[dir="rtl"] .rail { right: 0.3rem; } }
+/* numbers, commands, versions and the e-mail stay left to right inside Arabic text */
+:root[dir="rtl"] :is(.mail, code, .cmd, time, .nums b, .stat b, .state) { unicode-bidi: isolate; }
+:root[dir="rtl"] :is(.mail, .cmd, .nums b) { direction: ltr; }
+:root[lang="ar"] .tool .stat { font-family: var(--font-body); font-size: var(--text-sm); }
+
+/* the language link in the top bar */
+.lang-btn { display: inline-grid; place-items: center; min-width: 2.25rem; height: 2.25rem; padding: 0 0.6rem; border: 1px solid var(--rule-2); border-radius: 999px; color: var(--ink-2); font: 500 var(--text-sm)/1 var(--font-body); text-decoration: none; transition: color 200ms var(--ease), border-color 200ms var(--ease); }
+.lang-btn:hover { color: var(--ink); border-color: var(--gold); }
+.lang-btn[lang="ar"] { font-family: "IBM Plex Sans Arabic", var(--font-body); }
+
+/* ---------- first-visit preferences ----------
+   A sheet of glass over the sky: a strong blur with a little saturation, a
+   bright top rim, a soft inner glow and a gold edge on the chosen option. */
+.prefs { position: fixed; inset: 0; margin: auto; width: min(26rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); overflow: auto; padding: 0; border: 0; border-radius: 1.6rem; color: var(--ink); background: transparent; }
+.prefs::backdrop { background: color-mix(in srgb, var(--bg) 38%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.prefs-in {
+  position: relative; display: grid; gap: var(--s-lg); padding: 1.6rem 1.5rem 1.4rem; border-radius: inherit;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--ink) 9%, transparent), color-mix(in srgb, var(--bg) 46%, transparent) 55%);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 28%, transparent), inset 0 -18px 40px -24px color-mix(in srgb, var(--gold) 30%, transparent), 0 30px 80px -20px rgba(0,0,0,0.55);
+}
+.prefs h2 { font-size: var(--text-xl); }
+.prefs p { margin: 0.35rem 0 0; color: var(--ink-2); font-size: var(--text-sm); }
+.prefs fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 0.55rem; }
+.prefs legend { padding: 0; margin-bottom: 0.55rem; font: 500 var(--text-xs)/1 var(--font-mono); letter-spacing: 0.08em; color: var(--ink-3); }
+:root[lang="ar"] .prefs legend { letter-spacing: 0; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.3rem; padding: 0.3rem; border-radius: 999px; background: color-mix(in srgb, var(--bg) 40%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+.seg label { position: relative; display: grid; place-items: center; min-height: 2.5rem; padding: 0 0.7rem; border-radius: 999px; cursor: pointer; color: var(--ink-2); font-size: var(--text-sm); transition: background-color 250ms var(--ease), color 250ms var(--ease), box-shadow 250ms var(--ease); }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:hover { color: var(--ink); }
+.seg label:has(input:checked) { color: var(--ink); background: color-mix(in srgb, var(--ink) 12%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent), 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent); }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+.seg [lang="ar"] { font-family: "IBM Plex Sans Arabic", var(--font-body); }
+.prefs-go { justify-self: stretch; min-height: 2.9rem; border: 0; border-radius: 999px; cursor: pointer; background: var(--gold); color: #17130c; font: 600 var(--text-base)/1 var(--font-body); box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 10px 30px -12px color-mix(in srgb, var(--gold) 80%, transparent); transition: transform 160ms var(--ease), filter 200ms var(--ease); }
+.prefs-go:hover { filter: brightness(1.06); }
+.prefs-go:active { transform: scale(0.98); }
+.prefs-go:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.prefs[open] { animation: prefs-in 420ms var(--ease) both; }
+@keyframes prefs-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
+@media (prefers-reduced-motion: reduce) { .prefs[open] { animation: none; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .prefs-in { background: var(--bg-2); } }
+.foot .prefs-open { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }

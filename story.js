@@ -148,7 +148,8 @@
   /* hold-to-copy (reel-inspired): copy email on click or long-press */
   const copyBtns = [...document.querySelectorAll("[data-copy]")];
   for (const btn of copyBtns) {
-    const done = () => { btn.textContent = "copied"; btn.classList.add("done"); setTimeout(() => { btn.textContent = "copy"; btn.classList.remove("done"); }, 1400); };
+    const idle = btn.textContent, ok = btn.dataset.copied || "copied";
+    const done = () => { btn.textContent = ok; btn.classList.add("done"); setTimeout(() => { btn.textContent = idle; btn.classList.remove("done"); }, 1400); };
     const exec = () => {
       const v = btn.dataset.copy;
       const fallback = () => { try { const ta = document.createElement("textarea"); ta.value = v; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); done(); } catch (e) {} };
