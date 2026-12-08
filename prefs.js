@@ -11,7 +11,7 @@
   const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 
   const T = ar ? {
-    title: "أهلاً بك", sub: "اختر كيف تريد أن ترى الموقع. يمكنك تغيير ذلك لاحقاً من أسفل الصفحة.",
+    title: "أهلاً بك", sub: "اختر طريقة عرض الموقع، وتستطيع تغييرها لاحقاً من أسفل الصفحة.",
     mode: "المظهر", auto: "تلقائي", light: "فاتح", dark: "داكن", lang: "اللغة", go: "متابعة",
   } : {
     title: "Welcome", sub: "Pick how you want to see the site. You can change this later at the bottom of the page.",
