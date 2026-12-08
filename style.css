@@ -761,3 +761,21 @@ main > .sect:last-child { min-height: calc(100svh - var(--foot-h, 8rem)); displa
   #contact .contact-grid { gap: var(--s-lg); }
   #contact .planet { max-width: 16rem; margin: -2rem auto; }
 }
+
+/* ---------- glass cards (the four projects in #work, How I build in About) ---------- */
+:root .tool, :root[data-theme] .tool, :root .flag, :root[data-theme] .flag, .how {
+  padding: var(--s-lg); border-radius: var(--radius);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--ink) 7%, transparent), color-mix(in srgb, var(--bg) 40%, transparent) 60%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent), 0 18px 50px -24px rgba(0,0,0,0.45);
+}
+:root .tool::before { margin-bottom: 0; }
+.tool .links { margin-top: auto; padding-top: var(--s-xs); }
+.tool { align-content: stretch; grid-template-rows: auto 1fr auto auto; }
+.how { margin-top: var(--s-2xl); display: grid; gap: var(--s-lg); }
+.how > h3 { font: 500 var(--text-xs)/1 var(--font-mono); letter-spacing: 0.08em; color: var(--ink-3); text-transform: uppercase; }
+:root[lang="ar"] .how > h3 { letter-spacing: 0; text-transform: none; font-family: inherit; font-size: var(--text-sm); }
+@media (max-width: 48rem) { .rules { grid-template-columns: minmax(0, 1fr); } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root .tool, :root .flag, .how { background: var(--bg-2); } }
+:root .flag, :root[data-theme] .flag { padding: clamp(1.5rem, 3vw, 2.5rem); }

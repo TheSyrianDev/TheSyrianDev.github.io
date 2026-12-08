@@ -41,7 +41,7 @@
     <div class="top-end">
       <nav class="top-nav" aria-label="Site">
         <a class="wide" href="./#log">Log</a>
-        <a href="projects.html">Projects</a>
+        <a href="#work">Projects</a>
         <a href="/LastSoft/">Last AI</a>
         <a href="https://github.com/TheSyrianDev">GitHub</a>
       </nav>
@@ -176,20 +176,23 @@
       </figure>
     </article>
     <div class="tools">
-      <article class="tool" data-rv>
-        <div class="tool-head"><h3><a href="projects.html#lastengine">LastEngine</a></h3><span class="state"><b>v0.1.0</b> · in development</span></div>
+      <article class="tool" id="lastengine" data-rv>
+        <div class="tool-head"><h3>LastEngine</h3><span class="state"><b>v0.1.0</b> · in development</span></div>
         <p>An inference engine in Rust and CUDA for mixture-of-experts models on small GPUs.</p>
         <p class="stat"><b>817</b> vs 336 tok/s prefill against llama.cpp, RTX 3050 4 GB</p>
+        <div class="links"><a href="/LastSoft/docs/engine.html">Docs</a><a href="https://github.com/TheSyrianDev/LastEngine">Source</a></div>
       </article>
-      <article class="tool" data-rv>
-        <div class="tool-head"><h3><a href="projects.html#lastharness">LastHarness</a></h3><span class="state"><b>alpha</b></span></div>
+      <article class="tool" id="lastharness" data-rv>
+        <div class="tool-head"><h3>LastHarness</h3><span class="state"><b>alpha</b></span></div>
         <p>The agent harness on its own: departments of workers, against any OpenAI-compatible server.</p>
         <p class="stat"><b>18</b> crates, terminal and desktop app</p>
+        <div class="links"><a href="/LastSoft/docs/harness.html">Docs</a><a href="https://github.com/TheSyrianDev/LastHarness">Source</a></div>
       </article>
-      <article class="tool" data-rv>
-        <div class="tool-head"><h3><a href="projects.html#model-downloader">Model-Downloader</a></h3><span class="state"><b>beta</b> · 0.4.0-rc.1</span></div>
+      <article class="tool" id="model-downloader" data-rv>
+        <div class="tool-head"><h3>Model-Downloader</h3><span class="state"><b>beta</b> · 0.4.0-rc.1</span></div>
         <p>Resumable, verified downloads from Hugging Face and ModelScope. Never switches source behind your back.</p>
         <p class="stat"><b>sha256</b> checked, <code>mdl</code></p>
+        <div class="links"><a href="/LastSoft/docs/model-downloader.html">Docs</a><a href="https://github.com/TheSyrianDev/Last-Model-Downloader">Source</a></div>
       </article>
     </div>
   </section>
@@ -216,6 +219,14 @@
         </div>
       </div>
     </div>
+    <div class="how" data-rv>
+      <h3>How I build</h3>
+      <div class="rules">
+        <div><h3>Nothing rented.</h3><p>No account, no server of mine in the middle. If you turn the network off, it still works.</p></div>
+        <div><h3>Readable and portable.</h3><p>Settings in TOML, notes and departments in Markdown. You can open, copy and fix all of it yourself.</p></div>
+        <div><h3>Honest about the state.</h3><p>Version numbers mean what they say. What is not built yet is written down, next to what is.</p></div>
+      </div>
+    </div>
   </section>
 
   <section class="sect wrap" id="contact">
@@ -238,7 +249,7 @@
   <span>Omar Barood, 2026</span>
   <small class="credit">Jupiter: <a href="https://photojournal.jpl.nasa.gov/catalog/PIA07782">NASA/JPL/Space Science Institute</a>, public domain. Night sky: <a href="https://www.eso.org/public/images/eso0932a/">ESO/S. Brunier</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Day sky: <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky">Poly Haven</a>, CC0. Sun: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</small>
   <nav aria-label="Footer">
-    <a href="projects.html">Projects</a>
+    <a href="#work">Projects</a>
     <a href="/LastSoft/">Last AI</a>
     <a href="https://github.com/TheSyrianDev">GitHub</a>
     <button class="prefs-open" type="button" data-prefs-open>Preferences</button>

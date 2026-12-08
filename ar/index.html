@@ -41,7 +41,7 @@
     <div class="top-end">
       <nav class="top-nav" aria-label="الموقع">
         <a class="wide" href="./#log">السجل</a>
-        <a href="projects.html">المشاريع</a>
+        <a href="#work">المشاريع</a>
         <a href="/LastSoft/">Last AI</a>
         <a href="https://github.com/TheSyrianDev">GitHub</a>
       </nav>
@@ -176,20 +176,23 @@
       </figure>
     </article>
     <div class="tools">
-      <article class="tool" data-rv>
-        <div class="tool-head"><h3><a href="projects.html#lastengine">LastEngine</a></h3><span class="state"><b>v0.1.0</b> · قيد التطوير</span></div>
+      <article class="tool" id="lastengine" data-rv>
+        <div class="tool-head"><h3>LastEngine</h3><span class="state"><b>v0.1.0</b> · قيد التطوير</span></div>
         <p>محرّك تشغيل نماذج بلغة Rust وCUDA، لنماذج مزيج الخبراء (MoE) على بطاقات الرسوميات الصغيرة.</p>
         <p class="stat"><b>817</b> مقابل 336 tok/s في قراءة الطلب أمام llama.cpp، على RTX 3050 4 GB</p>
+        <div class="links"><a href="/LastSoft/docs/engine.html">التوثيق</a><a href="https://github.com/TheSyrianDev/LastEngine">المصدر</a></div>
       </article>
-      <article class="tool" data-rv>
-        <div class="tool-head"><h3><a href="projects.html#lastharness">LastHarness</a></h3><span class="state"><b>ألفا</b></span></div>
+      <article class="tool" id="lastharness" data-rv>
+        <div class="tool-head"><h3>LastHarness</h3><span class="state"><b>ألفا</b></span></div>
         <p>منصّة الوكلاء وحدها: أقسام من العمّال، مع أي خادم متوافق مع OpenAI.</p>
         <p class="stat"><b>18</b> حزمة، للطرفية وتطبيق سطح المكتب</p>
+        <div class="links"><a href="/LastSoft/docs/harness.html">التوثيق</a><a href="https://github.com/TheSyrianDev/LastHarness">المصدر</a></div>
       </article>
-      <article class="tool" data-rv>
-        <div class="tool-head"><h3><a href="projects.html#model-downloader">Model-Downloader</a></h3><span class="state"><b>بيتا</b> · <bdi dir="ltr">0.4.0-rc.1</bdi></span></div>
+      <article class="tool" id="model-downloader" data-rv>
+        <div class="tool-head"><h3>Model-Downloader</h3><span class="state"><b>بيتا</b> · <bdi dir="ltr">0.4.0-rc.1</bdi></span></div>
         <p>تنزيلات يمكن استئنافها ويُتحقَّق منها، من Hugging Face وModelScope. لا يغيّر المصدر دون علمك.</p>
         <p class="stat"><b>sha256</b> مُتحقَّق منه، <code>mdl</code></p>
+        <div class="links"><a href="/LastSoft/docs/model-downloader.html">التوثيق</a><a href="https://github.com/TheSyrianDev/Last-Model-Downloader">المصدر</a></div>
       </article>
     </div>
   </section>
@@ -216,6 +219,14 @@
         </div>
       </div>
     </div>
+    <div class="how" data-rv>
+      <h3>كيف أبني</h3>
+      <div class="rules">
+        <div><h3>لا شيء مستأجَر.</h3><p>لا حساب، ولا خادم لي في المنتصف. إن أطفأت الشبكة، يبقى يعمل.</p></div>
+        <div><h3>مقروء وقابل للنقل.</h3><p>الإعدادات بصيغة TOML، والملاحظات والأقسام بصيغة Markdown. يمكنك فتحها ونسخها وإصلاحها كلها بنفسك.</p></div>
+        <div><h3>صادق في وصف الحالة.</h3><p>أرقام الإصدارات تعني ما تقوله. وما لم يُبنَ بعد مكتوب، بجانب ما بُني.</p></div>
+      </div>
+    </div>
   </section>
 
   <section class="sect wrap" id="contact" data-label="تواصل" data-rule="تواصل">
@@ -238,7 +249,7 @@
   <span>عمر بارود، 2026</span>
   <small class="credit">المشتري: <a href="https://photojournal.jpl.nasa.gov/catalog/PIA07782">NASA/JPL/Space Science Institute</a>، ملكية عامة. سماء الليل: <a href="https://www.eso.org/public/images/eso0932a/">ESO/S. Brunier</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. سماء النهار: <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky">Poly Haven</a>، CC0. الشمس: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</small>
   <nav aria-label="أسفل الصفحة">
-    <a href="projects.html">المشاريع</a>
+    <a href="#work">المشاريع</a>
     <a href="/LastSoft/">Last AI</a>
     <a href="https://github.com/TheSyrianDev">GitHub</a>
     <button class="prefs-open" type="button" data-prefs-open>التفضيلات</button>

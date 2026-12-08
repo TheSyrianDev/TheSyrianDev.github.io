@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Arabic pages (ar/index.html, ar/projects.html) from the English ones.
+"""Build the Arabic page (ar/index.html) from the English one. ar/projects.html is a hand-written redirect.
 
 The English pages are the source. Each Arabic page is the English page with
 lang="ar" dir="rtl", root-absolute asset paths, Arabic fonts, and every visible
@@ -118,86 +118,25 @@ INDEX = [
     ('Jupiter: <a href="https://photojournal.jpl.nasa.gov/catalog/PIA07782">NASA/JPL/Space Science Institute</a>, public domain.',
      'المشتري: <a href="https://photojournal.jpl.nasa.gov/catalog/PIA07782">NASA/JPL/Space Science Institute</a>، ملكية عامة.'),
     ('Sun: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>', 'الشمس: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>'),
-]
-
-PROJECTS = [
-    ('<title>Projects, Omar Barood</title>', '<title>المشاريع، عمر بارود</title>'),
-    ('<link rel="canonical" href="https://thesyriandev.github.io/projects.html">', '<link rel="canonical" href="https://thesyriandev.github.io/ar/projects.html">'),
-    ('content="Projects by Omar Barood (TheSyrianDev): Last AI, the offline Rust app, and the tools it needed, LastHarness, LastEngine and Model-Downloader. Open source."',
-     'content="مشاريع عمر بارود (TheSyrianDev): Last AI، التطبيق الذي يعمل دون إنترنت بلغة Rust، والأدوات التي احتاجها: LastHarness وLastEngine وModel-Downloader. مفتوحة المصدر."'),
-    ('<meta property="og:url" content="https://thesyriandev.github.io/projects.html">', '<meta property="og:url" content="https://thesyriandev.github.io/ar/projects.html">\n<meta property="og:locale" content="ar_SY">'),
-    ('content="Projects, Omar Barood"', 'content="المشاريع، عمر بارود"'),
-    ('content="One app, and the tools it needed. Rust, offline, open source."', 'content="تطبيق واحد، والأدوات التي احتاجها. Rust، دون إنترنت، مفتوحة المصدر."'),
-    ('content="Omar Barood, TheSyrianDev: an ASCII monogram over a night sky."', 'content="عمر بارود، TheSyrianDev: شعار من حروف ASCII فوق سماء الليل."'),
-    ('data-label="projects"', 'data-label="المشاريع"'),
-    ('id="all" data-label="work"', 'id="all" data-label="العمل" data-rule="العمل"'),
-    ('id="combos" data-label="combos"', 'id="combos" data-label="معاً" data-rule="معاً"'),
-    ('id="how">', 'id="how" data-label="طريقتي" data-rule="طريقتي">'),
-    ('One app, and the tools it needed.</h1>', 'تطبيق واحد، والأدوات التي احتاجها.</h1>'),
-    ('Everything here is written in Rust, runs offline, and is open on GitHub. Each part works without the others.',
-     'كل ما هنا مكتوب بلغة Rust، ويعمل دون إنترنت، ومفتوح على GitHub. وكل جزء يعمل دون الأجزاء الأخرى.'),
-    ('aria-label="The OMAR monogram."', 'aria-label="شعار OMAR."'),
-    ('<b>Omar Barood</b> <span>TheSyrianDev</span></p>', '<b>عمر بارود</b> <span>TheSyrianDev</span></p>'),
-    ('<b>alpha</b> 0.1.0-alpha.3', '<b>ألفا</b> <bdi dir="ltr">0.1.0-alpha.3</bdi>'),
-    ('<b>v0.1.0</b> · in development', '<b>v0.1.0</b> · قيد التطوير'),
-    ('<span class="state"><b>alpha</b></span>', '<span class="state"><b>ألفا</b></span>'),
-    ('<b>beta</b> · 0.4.0-rc.1', '<b>بيتا</b> · <bdi dir="ltr">0.4.0-rc.1</bdi>'),
-    ('An AI studio for one computer: a desktop app, a terminal client and a browser page, all talking to one local core.',
-     'استوديو ذكاء اصطناعي لحاسوب واحد: تطبيق سطح مكتب، وواجهة طرفية، وصفحة في المتصفح، كلها تتحدث إلى نواة محلية واحدة.'),
-    ('Finds models on Hugging Face sorted by how well they fit this machine, downloads them and registers them with llama-swap.',
-     'يجد النماذج على Hugging Face مرتبة حسب ملاءمتها لهذا الجهاز، وينزّلها ويسجّلها في llama-swap.'),
-    ('Departments are Markdown files: a lead that plans and checks, and up to 16 workers at once. Every edit is versioned and can be rolled back.',
-     'الأقسام ملفات Markdown: قائد يخطط ويراجع، وحتى 16 عاملاً في وقت واحد. كل تعديل له نسخة ويمكن التراجع عنه.'),
-    ('Memory is Markdown pages on disk. Habits only become rules after you approve them.',
-     'الذاكرة صفحات Markdown على القرص. والعادات لا تصبح قواعد إلا بعد موافقتك.'),
-    ('Reads are free, writes ask once a session, anything risky always asks. Sensitive notes never leave for a cloud model.',
-     'القراءة متاحة دائماً، والكتابة تطلب الإذن مرة في كل جلسة، وكل ما فيه خطر يطلب الإذن دائماً. والملاحظات الحساسة لا تُرسل أبداً إلى نموذج سحابي.'),
-    ('<a href="/LastSoft/">Site</a><a href="/LastSoft/docs/lastai.html">Docs</a><a href="https://github.com/TheSyrianDev/LastAI">Source</a>',
-     '<a href="/LastSoft/">الموقع</a><a href="/LastSoft/docs/lastai.html">التوثيق</a><a href="https://github.com/TheSyrianDev/LastAI">المصدر</a>'),
-    ('An LLM inference engine in Rust with CUDA kernels, aimed at mixture-of-experts models on small GPUs.',
-     'محرّك تشغيل نماذج لغوية بلغة Rust مع نوى CUDA، مخصص لنماذج خليط الخبراء (MoE) على بطاقات الرسوميات الصغيرة.'),
-    ('Shared weights stay in VRAM. Experts come from host memory through a slot cache on the GPU.',
-     'الأوزان المشتركة تبقى في ذاكرة البطاقة. والخبراء يأتون من ذاكرة الجهاز عبر ذاكرة تخزين مؤقت على البطاقة.'),
-    ('Clean-room: ideas only from papers, READMEs and specs, and every module names its source.',
-     'كتابة نظيفة من الصفر: الأفكار من الأوراق البحثية وملفات README والمواصفات فقط، وكل وحدة تذكر مصدرها.'),
-    ('Every technique is benchmarked. If it does not win, it is dropped.',
-     'كل تقنية تُقاس. إن لم تتفوّق، تُحذف.'),
-    ('Matched run on an RTX 3050 laptop with 4 GB: 817 vs 336 tok/s prefill and 31.7 vs 27.4 decode against llama.cpp, on a 35B-A3B model. Dense models are still slower than llama.cpp.',
-     'في تشغيل متطابق على حاسوب محمول ببطاقة RTX 3050 بذاكرة 4 GB: معالجة المدخلات 817 مقابل 336 tok/s، والتوليد 31.7 مقابل 27.4، أمام llama.cpp، على نموذج 35B-A3B. النماذج الكثيفة ما زالت أبطأ من llama.cpp.'),
     ('<a href="/LastSoft/docs/engine.html">Docs</a><a href="https://github.com/TheSyrianDev/LastEngine">Source</a>',
      '<a href="/LastSoft/docs/engine.html">التوثيق</a><a href="https://github.com/TheSyrianDev/LastEngine">المصدر</a>'),
-    ('The harness from Last AI on its own, with its own terminal and desktop app. It works against any OpenAI-compatible server.',
-     'منظومة الوكلاء من Last AI وحدها، بواجهتها الطرفية وتطبيقها المكتبي. تعمل مع أي خادم متوافق مع OpenAI.'),
-    ('Hand a goal to a department with <code>lh team run</code>.', 'سلّم هدفاً إلى قسم عبر <code>lh team run</code>.'),
-    ('Agents only touch folders you trust with <code>lh trust</code>. MCP servers do nothing until you approve them.',
-     'الوكلاء لا يلمسون إلا المجلدات التي تثق بها عبر <code>lh trust</code>. وخوادم MCP لا تفعل شيئاً حتى توافق عليها.'),
-    ('A browser page pairs with a PIN, so a phone can reach it on the same network.',
-     'صفحة في المتصفح تقترن برمز PIN، فيصل إليها الهاتف على الشبكة نفسها.'),
     ('<a href="/LastSoft/docs/harness.html">Docs</a><a href="https://github.com/TheSyrianDev/LastHarness">Source</a>',
      '<a href="/LastSoft/docs/harness.html">التوثيق</a><a href="https://github.com/TheSyrianDev/LastHarness">المصدر</a>'),
-    ('A downloader for models and datasets from Hugging Face and ModelScope, and over BitTorrent if you opt in.',
-     'أداة تنزيل للنماذج ومجموعات البيانات من Hugging Face وModelScope، وعبر BitTorrent إن اخترت ذلك.'),
-    ('Transfers resume, and every file is checked against its sha256.', 'التنزيلات تستأنف من حيث توقفت، وكل ملف يُفحص مقابل sha256 الخاص به.'),
-    ('It never falls back to another source without telling you.', 'لا تنتقل أبداً إلى مصدر آخر دون أن تخبرك.'),
-    ('A queue and a small daemon for downloads that outlive the terminal.', 'طابور وخدمة صغيرة في الخلفية لتنزيلات تستمر بعد إغلاق الطرفية.'),
     ('<a href="/LastSoft/docs/model-downloader.html">Docs</a><a href="https://github.com/TheSyrianDev/Last-Model-Downloader">Source</a>',
      '<a href="/LastSoft/docs/model-downloader.html">التوثيق</a><a href="https://github.com/TheSyrianDev/Last-Model-Downloader">المصدر</a>'),
-    ('<h2>Combos.</h2><p>The parts are built to be used alone, but they click together.</p>',
-     '<h2>معاً.</h2><p>كل جزء مبني ليعمل وحده، لكنها تتكامل معاً.</p>'),
-    ('&mdash; a studio that runs on your own engine, no cloud in the middle.', '&mdash; استوديو يعمل على محرّكك الخاص، بلا سحابة في المنتصف.'),
-    ('<b>LastHarness</b> + any OpenAI server &mdash; the same departments, pointed at whatever you already run.',
-     '<b>LastHarness</b> + أي خادم OpenAI &mdash; الأقسام نفسها، موجّهة إلى ما تشغّله أصلاً.'),
-    ('&mdash; pick what fits your machine, download it, run it, all in one place.', '&mdash; اختر ما يناسب جهازك، نزّله، شغّله، كله في مكان واحد.'),
-    ('<h2>How I build.</h2>', '<h2>كيف أبني.</h2>'),
     ('<h3>Nothing rented.</h3><p>No account, no server of mine in the middle. If you turn the network off, it still works.</p>',
      '<h3>لا شيء مستأجَر.</h3><p>لا حساب، ولا خادم لي في المنتصف. إن أطفأت الشبكة، يبقى يعمل.</p>'),
     ('<h3>Readable and portable.</h3><p>Settings in TOML, notes and departments in Markdown. You can open, copy and fix all of it yourself.</p>',
      '<h3>مقروء وقابل للنقل.</h3><p>الإعدادات بصيغة TOML، والملاحظات والأقسام بصيغة Markdown. يمكنك فتحها ونسخها وإصلاحها كلها بنفسك.</p>'),
     ('<h3>Honest about the state.</h3><p>Version numbers mean what they say. What is not built yet is written down, next to what is.</p>',
      '<h3>صادق في وصف الحالة.</h3><p>أرقام الإصدارات تعني ما تقوله. وما لم يُبنَ بعد مكتوب، بجانب ما بُني.</p>'),
+    ('<h3>How I build</h3>', '<h3>كيف أبني</h3>'),
 ]
 
-PAGES = {"index.html": (INDEX, "/"), "projects.html": (PROJECTS, "/projects.html")}
+
+
+
+PAGES = {"index.html": (INDEX, "/")}
 
 
 def localize(src, pairs, en_url):
