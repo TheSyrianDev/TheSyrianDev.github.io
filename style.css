@@ -751,3 +751,13 @@ a, button, .pill { -webkit-tap-highlight-color: transparent; touch-action: manip
 @media (prefers-reduced-motion: reduce) { .prefs[open] { animation: none; } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .prefs-in { background: var(--bg-2); } }
 .foot .prefs-open { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Last section fills the screen above the footer and centres its content, so at the bottom of the page it sits
+   in the middle, not pressed against the header or the footer. --foot-h comes from theme.js. */
+main > .sect:last-child { min-height: calc(100svh - var(--foot-h, 8rem)); display: grid; align-content: center; padding-block: 5rem 2rem; }
+@media (max-width: 48rem) {
+  /* phone: the orb fills only the middle of its square, so trim the empty edge to fit card + planet on one screen */
+  main > .sect:last-child { padding-block: 4.5rem 1rem; }
+  #contact .contact-grid { gap: var(--s-lg); }
+  #contact .planet { max-width: 16rem; margin: -2rem auto; }
+}

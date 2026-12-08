@@ -46,3 +46,9 @@
   const on = () => { const s = scrollY > 8; if (s !== ("scrolled" in r.dataset)) s ? (r.dataset.scrolled = "") : delete r.dataset.scrolled; };
   addEventListener("scroll", on, { passive: true }); on();
 })();
+
+/* --foot-h: the footer's height, so the last section can fill the screen above it (style.css). */
+(() => {
+  const f = document.querySelector(".foot");
+  if (f) new ResizeObserver(() => document.documentElement.style.setProperty("--foot-h", f.offsetHeight + "px")).observe(f);
+})();
