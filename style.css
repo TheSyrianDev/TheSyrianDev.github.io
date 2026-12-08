@@ -768,3 +768,33 @@ main > .sect:last-child { min-height: calc(100svh - var(--foot-h, 8rem)); displa
 .how > h3 { font: 500 var(--text-xs)/1 var(--font-mono); letter-spacing: 0.08em; color: var(--ink-3); text-transform: uppercase; }
 :root[lang="ar"] .how > h3 { letter-spacing: 0; text-transform: none; font-family: inherit; font-size: var(--text-sm); }
 @media (max-width: 48rem) { .rules { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- liquid glass on the surfaces (not the project cards: those stay plain) ---------- */
+:root {
+  --glass-bg: linear-gradient(160deg, color-mix(in srgb, var(--ink) 8%, transparent), color-mix(in srgb, var(--bg) 44%, transparent) 60%);
+  --glass-blur: blur(18px) saturate(1.6);
+  --glass-edge: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  --glass-shine: inset 0 1px 0 color-mix(in srgb, #fff 26%, transparent);
+  --glass-shadow: 0 18px 50px -26px rgba(0, 0, 0, 0.5);
+}
+/* header: a floating glass bar once the page scrolls */
+.top::before { display: none; }
+.top-in { position: relative; transition: background 250ms ease, box-shadow 250ms ease, border-color 250ms ease; border: 1px solid transparent; border-radius: 999px; padding-inline: 1rem; }
+.top { top: 0.5rem; }
+:root[data-scrolled] .top-in { background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: var(--glass-edge); box-shadow: var(--glass-shine), var(--glass-shadow); }
+/* panels */
+.contact, .side, .foot {
+  background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: var(--glass-edge); border-radius: var(--radius); box-shadow: var(--glass-shine), var(--glass-shadow);
+}
+.side { padding: var(--s-lg); align-self: start; }
+.foot { padding-inline: var(--s-lg); margin-bottom: var(--s-lg); }
+.foot::before { display: none; }
+/* small round controls */
+.theme-btn, .lang-btn, .pill:not(.pill-gold), .copy-btn, .chips li, .flabel {
+  background: var(--glass-bg); -webkit-backdrop-filter: blur(10px) saturate(1.5); backdrop-filter: blur(10px) saturate(1.5);
+  border: var(--glass-edge); box-shadow: var(--glass-shine);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-scrolled] .top-in, .contact, .side, .foot { background: var(--bg-2); }
+}
