@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://thesyriandev.github.io/sitemap.xml
+Sitemap: https://omarbarood.is-a.dev/sitemap.xml
