@@ -18,11 +18,18 @@
   const pick = (s) => s[(Math.random() * s.length) | 0];
   const mono = () => getComputedStyle(root).getPropertyValue("--font-mono").trim() || "monospace";
 
+  /* fit reads layout only after the canvas was resized (or the zoom changed), not every frame */
+  const fitAll = [], dirty = new WeakSet();
+  const ro = new ResizeObserver((es) => es.forEach((e) => dirty.add(e.target)));
+  addEventListener("resize", () => fitAll.forEach((c) => dirty.add(c)));
   const fit = (c) => {
+    if (!c.dataset.fit) { c.dataset.fit = "1"; fitAll.push(c); ro.observe(c); dirty.add(c); }
+    if (!dirty.has(c)) return false;
+    dirty.delete(c);
     const dpr = Math.min(devicePixelRatio || 1, 2);
     // layout size, not the transformed rect: a scaled or hidden parent must not resize the canvas
     const lw = c.offsetWidth, lh = c.offsetHeight;
-    if (!lw || !lh) return false;
+    if (!lw || !lh) { dirty.add(c); return false; }
     const w = Math.round(lw * dpr), h = Math.round(lh * dpr);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; return true; }
     return false;
@@ -273,7 +280,7 @@
     /* the disc never changes shape, only the longitude under it: work out once,
        per pixel, where it looks (latitude row, longitude offset) and how it is
        lit, so each redraw is only the map lookup */
-    const G = { lon: new Float32Array(N * N), y0: new Uint16Array(N * N), fy: new Float32Array(N * N), sh: new Float32Array(N * N), a: new Uint8Array(N * N) };
+    const G = { lon: new Float32Array(N * N), disc: null, y0: new Uint16Array(N * N), fy: new Float32Array(N * N), sh: new Float32Array(N * N), a: new Uint8Array(N * N) };
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const X = ((x + 0.5) / N) * 2 - 1, Y = ((y + 0.5) / N) * 2 - 1, r2 = X * X + Y * Y, i = y * N + x;
       if (r2 >= 1) continue;
@@ -286,15 +293,17 @@
       const rim = Math.pow(Math.max(0, 1 - Z), 3) * 0.18;                 // rim light
       G.sh[i] = Math.min(1.2, (0.1 + 1.0 * Math.pow(lit, 0.8)) * limb + spec + rim);
       G.a[i] = 255 * (1 - smooth(0.965, 1, Math.sqrt(r2)));  // anti-aliased rim
+      G.lon[i] /= Math.PI * 2;                            // longitude as a fraction of a turn
     }
+    { const d = []; for (let i = 0; i < N * N; i++) if (G.a[i]) d.push(i); G.disc = Int32Array.from(d); }   // only the disc is redrawn
     const render = (spin) => {
-      if (!map) return;
-      const TAU = Math.PI * 2;
-      for (let i = 0, n = N * N; i < n; i++) {
-        const o = i * 4, a = G.a[i];
-        if (!a) { px[o + 3] = 0; continue; }
-        const tx = ((((G.lon[i] + spin) / TAU) % 1) + 1) % 1 * TW, xi = Math.floor(tx), fx = tx - xi, fy = G.fy[i], y0 = G.y0[i];
-        const x0 = xi % TW, x1 = (x0 + 1) % TW;
+      if (!map) return false;
+      const s = spin / (Math.PI * 2), disc = G.disc;
+      for (let k = 0, n = disc.length; k < n; k++) {
+        const i = disc[k], o = i * 4, a = G.a[i];
+        let u = G.lon[i] + s; u -= Math.floor(u);
+        const tx = u * TW, x0 = tx | 0, fx = tx - x0, fy = G.fy[i], y0 = G.y0[i];
+        const x1 = x0 + 1 === TW ? 0 : x0 + 1;
         const m00 = (y0 * TW + x0) * 4, m10 = (y0 * TW + x1) * 4, m01 = ((y0 + 1) * TW + x0) * 4, m11 = ((y0 + 1) * TW + x1) * 4;
         const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy, sh = G.sh[i];
         px[o] = Math.min(255, (map[m00] * w00 + map[m10] * w10 + map[m01] * w01 + map[m11] * w11) * sh);
@@ -303,6 +312,7 @@
         px[o + 3] = a;
       }
       octx.putImageData(img, 0, 0);
+      return true;
     };
     /* a moon: a real sphere of its own, its ground turning once per orbit, lit
        by the same sun as the planet, with a thin airless limb */
@@ -338,9 +348,9 @@
       mg.putImageData(im, 0, 0);
       ctx.drawImage(mc, d.x - S / 2, d.y - S / 2, S, S);
     };
-    let last = -1e9;
+    let halo = null, haloKey = "", ready = false;
     const frame = (t, dt) => {
-      const resized = fit(canvas);
+      fit(canvas);
       const W = canvas.width, H = canvas.height, cx = W * 0.5, cy = H * 0.5;
       // planet, haze and every moon (outermost orbit plus the moon's own radius) stay inside the canvas
       const R = Math.min(W, H) * 0.2, PAD = 3 * (devicePixelRatio || 1);
@@ -350,8 +360,12 @@
       ctx.clearRect(0, 0, W, H);
       const light = isLight();
       // a faint haze around the planet
-      const halo = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.28);
-      halo.addColorStop(0, light ? "rgba(196,140,90,0.14)" : "rgba(227,178,79,0.16)"); halo.addColorStop(1, "rgba(0,0,0,0)");
+      const key = W + "x" + H + light;
+      if (key !== haloKey) {   // the gradient only changes with the size or the theme
+        haloKey = key;
+        halo = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.28);
+        halo.addColorStop(0, light ? "rgba(196,140,90,0.14)" : "rgba(227,178,79,0.16)"); halo.addColorStop(1, "rgba(0,0,0,0)");
+      }
       ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
       // every moon, its own period against Jupiter's own day
       const place = (m) => {
@@ -365,12 +379,12 @@
       };
       const ds = moons.map(place);
       ds.filter((d) => !d.front).forEach((d) => drawMoon(d, R, t));
-      if (t - last > 100 || resized) { last = t; render(spin); }
+      ready = render(spin) || ready;   // every frame: about 20k pixels, well under a millisecond
       ctx.imageSmoothingQuality = "medium";
-      ctx.drawImage(off, cx - R, cy - R, R * 2, R * 2);
+      if (ready) ctx.drawImage(off, cx - R, cy - R, R * 2, R * 2);
       ds.filter((d) => d.front).forEach((d) => drawMoon(d, R, t));
     };
-    whileVisible(canvas, frame, 15);
+    whileVisible(canvas, frame, 60);
   };
 
   /* ---------- a strip of drifting stars ---------- */
