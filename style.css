@@ -798,3 +798,8 @@ main > .sect:last-child { min-height: calc(100svh - var(--foot-h, 8rem)); displa
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root[data-scrolled] .top-in, .contact, .side, .foot { background: var(--bg-2); }
 }
+
+/* hero fits one screen: the headline also scales with the screen height; Arabic wraps to fewer lines */
+.hero h1 { font-size: min(var(--text-hero), 11svh); }
+:root[lang="ar"] .hero h1 { font-size: min(var(--text-hero), 8.6svh); line-height: 1.18; }
+.hero-sub strong { white-space: nowrap; }

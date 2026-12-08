@@ -74,7 +74,9 @@
   const space = () => {
     if (!end) return;
     // layout only: offsetLeft ignores the transform the flight puts on the group
-    shift = (bar.clientWidth - end.offsetWidth) / 2 - (end.offsetLeft - bar.offsetLeft);
+    // offsetLeft is measured from the offsetParent: the bar itself when it is positioned, else a shared ancestor
+    const left = end.offsetParent === bar ? end.offsetLeft - bar.clientLeft : end.offsetLeft - bar.offsetLeft;
+    shift = (bar.clientWidth - end.offsetWidth) / 2 - left;
   };
   let slotW = 1;
   const boxes = () => { if (fly) { slotW = slot.offsetWidth; fly.style.width = fly.style.height = `${slotW}px`; } space(); };
