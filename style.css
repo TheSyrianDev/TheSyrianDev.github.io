@@ -731,11 +731,15 @@ a, button, .pill { -webkit-tap-highlight-color: transparent; touch-action: manip
 .prefs fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 0.55rem; }
 .prefs legend { padding: 0; margin-bottom: 0.55rem; font: 500 var(--text-xs)/1 var(--font-mono); letter-spacing: 0.08em; color: var(--ink-3); }
 :root[lang="ar"] .prefs legend { letter-spacing: 0; }
-.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.3rem; padding: 0.3rem; border-radius: 999px; background: color-mix(in srgb, var(--bg) 40%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
-.seg label { position: relative; display: grid; place-items: center; min-height: 2.5rem; padding: 0 0.7rem; border-radius: 999px; cursor: pointer; color: var(--ink-2); font-size: var(--text-sm); transition: background-color 250ms var(--ease), color 250ms var(--ease), box-shadow 250ms var(--ease); }
+.seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.3rem; padding: 0.3rem; border-radius: 999px; background: color-mix(in srgb, var(--bg) 40%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); touch-action: none; user-select: none; -webkit-user-select: none; }
+.seg-thumb { position: absolute; left: 0; top: 0.3rem; bottom: 0.3rem; width: 0; border-radius: 999px; pointer-events: none; will-change: transform; background: color-mix(in srgb, var(--ink) 12%, transparent); -webkit-backdrop-filter: blur(6px) saturate(1.4); backdrop-filter: blur(6px) saturate(1.4); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 26%, transparent), inset 0 -1px 0 color-mix(in srgb, #000 12%, transparent), 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent); transition: box-shadow 220ms var(--ease), background-color 220ms var(--ease); }
+.seg.held .seg-thumb { background: color-mix(in srgb, var(--ink) 16%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 34%, transparent), 0 0 0 1px color-mix(in srgb, var(--gold) 75%, transparent), 0 10px 24px -10px rgba(0,0,0,0.55); }
+.seg.held { cursor: grabbing; }
+.seg label { position: relative; z-index: 1; display: grid; place-items: center; min-height: 2.5rem; padding: 0 0.7rem; border-radius: 999px; cursor: pointer; color: var(--ink-2); font-size: var(--text-sm); transition: background-color 250ms var(--ease), color 250ms var(--ease), box-shadow 250ms var(--ease); }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg label:hover { color: var(--ink); }
-.seg label:has(input:checked) { color: var(--ink); background: color-mix(in srgb, var(--ink) 12%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent), 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent); }
+.seg label:has(input:checked) { color: var(--ink); }
+.seg:not(:has(.seg-thumb)) label:has(input:checked) { background: color-mix(in srgb, var(--ink) 12%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent), 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent); }
 .seg label:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
 .seg [lang="ar"] { font-family: "IBM Plex Sans Arabic", var(--font-body); }
 .prefs-go { justify-self: stretch; min-height: 2.9rem; border: 0; border-radius: 999px; cursor: pointer; background: var(--gold); color: #17130c; font: 600 var(--text-base)/1 var(--font-body); box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 10px 30px -12px color-mix(in srgb, var(--gold) 80%, transparent); transition: transform 160ms var(--ease), filter 200ms var(--ease); }
